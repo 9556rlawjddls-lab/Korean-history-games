@@ -1,0 +1,1847 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>빗살무늬 토기 만들기</title>
+<style>
+/* ================================================================
+   기본 설정
+   ================================================================ */
+:root{
+  --ink:#2b1a10; --line:#3a2212; --terra:#bd5e30; --terra-d:#7c3518;
+  --ochre:#d9a24a; --sand:#ead7b0; --paper:#f7ecd2; --moss:#5d7a3a;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","NanumGothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#1d130c}
+body{position:fixed;top:0;right:0;bottom:0;left:0;font-family:var(--font);color:var(--ink);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#app{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;background:#1d130c}
+.scene{position:absolute;top:0;right:0;bottom:0;left:0;display:none;overflow:hidden}
+.scene.on{display:block}
+
+/* 장면 전환용 페이드 막 + 자막 */
+#fade{position:absolute;top:0;right:0;bottom:0;left:0;z-index:40;background:#1d130c;opacity:1;transition:opacity .5s ease;
+  display:flex;align-items:center;justify-content:center;padding:28px;pointer-events:auto}
+#fade.clear{opacity:0;pointer-events:none}
+#caption{max-width:20em;color:#f6e7c8;font-size:clamp(21px,5.8vw,36px);font-weight:800;line-height:1.55;text-align:center;
+  word-break:keep-all;text-wrap:balance;opacity:0;transition:opacity .6s ease;text-shadow:0 2px 14px rgba(255,180,100,.35)}
+#caption.on{opacity:1}
+
+/* ================================================================
+   버튼
+   ================================================================ */
+.btn{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-weight:800;font-size:clamp(17px,4.8vw,21px);
+  color:#fff7e6;min-height:54px;min-width:128px;padding:0 26px;border-radius:18px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(#d67842,#b5522b);box-shadow:0 5px 0 var(--terra-d),0 10px 14px rgba(60,25,5,.28);
+  text-shadow:0 1px 0 rgba(90,30,5,.6);letter-spacing:.02em;touch-action:manipulation;
+  transition:transform .08s,box-shadow .08s,opacity .3s}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--terra-d),0 3px 6px rgba(60,25,5,.3)}
+.btn:focus-visible{outline:3px solid #fff3c4;outline-offset:3px}
+.btn:disabled{background:linear-gradient(#bdae95,#a08f76);box-shadow:0 5px 0 #7d6d58;color:#f1e8d8;text-shadow:none;cursor:default;opacity:.7}
+.btn.sub{background:linear-gradient(#948977,#72685a);box-shadow:0 5px 0 #4b443a,0 10px 14px rgba(60,25,5,.22);text-shadow:0 1px 0 rgba(30,20,10,.5)}
+.btn.sub:active:not(:disabled){box-shadow:0 1px 0 #4b443a}
+.btn.big{min-height:66px;font-size:clamp(22px,6.4vw,28px);padding:0 46px;border-radius:22px}
+.btn.big,.btn.ready{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+
+/* ================================================================
+   이야기 장면(1~3)
+   ================================================================ */
+.world{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+.nav{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;
+  padding:0 22px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .4s ease,transform .4s ease}
+.nav.on{opacity:1;transform:none;pointer-events:auto}
+@media (orientation:landscape){.nav{justify-content:flex-end;padding-right:calc(30px + env(safe-area-inset-right))}}
+
+.cloud-in{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+.smoke{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:puff 3.4s ease-out infinite}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.65}100%{opacity:0;transform:translate(16px,-46px) scale(2)}}
+.ripple{transform-box:fill-box;transform-origin:50% 50%;animation:ripple 2.6s ease-out infinite backwards}
+@keyframes ripple{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
+.glint{animation:glint 1.8s ease-in-out infinite alternate}
+@keyframes glint{from{opacity:.15}to{opacity:.9}}
+.drops .drop{opacity:0}
+.drops.on .drop{animation:drip .75s ease-in infinite}
+@keyframes drip{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(42px)}}
+.shaft{opacity:.05;animation:shaft 5s ease-in-out infinite alternate}
+@keyframes shaft{from{opacity:.05}to{opacity:.16}}
+.mote{animation:mote 6s ease-in-out infinite alternate}
+@keyframes mote{from{transform:translate(0,0);opacity:.2}to{transform:translate(14px,-26px);opacity:.9}}
+
+/* 말풍선 */
+.bubble-in{transform-box:fill-box;transform-origin:50% 100%;transform:scale(.55);opacity:0;
+  transition:transform .3s cubic-bezier(.3,1.5,.5,1),opacity .2s ease}
+.bubble.show .bubble-in{transform:scale(1);opacity:1}
+
+/* 생각 점 · 반짝임 */
+.think-dot{opacity:0;transition:opacity .25s}
+.think-dot.on{opacity:1}
+.idea-in{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0);opacity:0}
+.idea.on .idea-in{animation:ideaPop .55s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes ideaPop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.idea.on .idea-star{transform-box:fill-box;transform-origin:50% 50%;animation:glow 1s .55s ease-in-out infinite}
+@keyframes glow{0%,100%{transform:scale(1)}50%{transform:scale(.8) rotate(12deg)}}
+
+/* ---------------- 캐릭터 ---------------- */
+.person .mouth,.person .eyes-happy,.person .sweat{display:none}
+.person[data-exp="neutral"] .m-smile{display:inline}
+.person[data-exp="sad"] .m-sad{display:inline}
+.person[data-exp="sad"] .sweat{display:inline;animation:sweat 1.5s ease-in-out infinite}
+.person[data-exp="happy"] .m-wow{display:inline}
+.person[data-exp="happy"] .eyes{display:none}
+.person[data-exp="happy"] .eyes-happy{display:inline}
+.person[data-exp="think"] .m-o{display:inline}
+.person[data-talk="1"] .mouth{display:none}
+.person[data-talk="1"] .m-talk{display:inline;animation:talk .17s ease-in-out infinite alternate}
+.m-talk{transform-box:fill-box;transform-origin:50% 50%}
+@keyframes talk{from{transform:scaleY(.3)}to{transform:scaleY(1.05)}}
+@keyframes sweat{0%{transform:translateY(-4px);opacity:0}25%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+
+.arm-rot,.leg-rot,.head-rot,.upper,.squash,.eyes,.brow{transition:transform .28s ease}
+.head-rot{transform-origin:0px 34px}
+.upper{transform-origin:0px -70px}
+.arm-l{transform:rotate(8deg)}
+.arm-r{transform:rotate(-8deg)}
+.eye{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4.4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.bob{animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.person[data-talk="1"] .bob{animation:bobT .42s ease-in-out infinite}
+@keyframes bobT{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+.person[data-hop="1"] .bob{animation:hop .46s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-15px)}}
+
+.person[data-exp="sad"] .brow-l{transform:rotate(-17deg) translateY(-1px)}
+.person[data-exp="sad"] .brow-r{transform:rotate(17deg) translateY(-1px)}
+.person[data-exp="happy"] .brow{transform:translateY(-4px)}
+.person[data-exp="think"] .brow-l{transform:translateY(-4px) rotate(9deg)}
+.person[data-look="r"] .eyes{transform:translate(3px,0)}
+.person[data-look="l"] .eyes{transform:translate(-3px,0)}
+.person[data-look="d"] .eyes{transform:translate(0,3px)}
+.person[data-look="dr"] .eyes{transform:translate(3px,3px)}
+.person[data-look="u"] .eyes{transform:translate(1px,-3.5px)}
+.person[data-head="down"] .head-rot{transform:rotate(10deg)}
+.person[data-head="tilt"] .head-rot{transform:rotate(-7deg)}
+
+/* 몸짓 */
+.person[data-gest="shrug"] .arm-l{animation:shrugL 1.05s ease-in-out infinite}
+.person[data-gest="shrug"] .arm-r{animation:shrugR 1.05s ease-in-out infinite}
+.person[data-gest="shrug"] .head-rot{animation:nod 1.05s ease-in-out infinite}
+@keyframes shrugL{0%,100%{transform:rotate(8deg)}50%{transform:rotate(56deg)}}
+@keyframes shrugR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-56deg)}}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+.person[data-gest="shake"] .head-rot{animation:shake .56s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.person[data-gest="shake"] .arm-l{animation:wagL .56s ease-in-out infinite}
+.person[data-gest="shake"] .arm-r{animation:wagR .56s ease-in-out infinite}
+@keyframes wagL{0%,100%{transform:rotate(24deg)}50%{transform:rotate(38deg)}}
+@keyframes wagR{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-38deg)}}
+.person[data-gest="scoop"] .upper{transform:rotate(9deg)}
+.person[data-gest="scoop"] .arm-r{animation:scoop 1.1s ease-in-out infinite}
+@keyframes scoop{0%,100%{transform:rotate(-56deg)}50%{transform:rotate(-80deg)}}
+.person[data-gest="droop"] .arm-l{transform:rotate(3deg)}
+.person[data-gest="droop"] .arm-r{transform:rotate(-3deg)}
+.person[data-gest="droop"] .head-rot{transform:rotate(7deg)}
+.person[data-gest="carry"] .arm-l,.person[data-gest="pick"] .arm-l{transform:rotate(-33deg)}
+.person[data-gest="carry"] .arm-r{transform:rotate(33deg)}
+.person[data-gest="pick"] .arm-r{transform:rotate(-50deg)}
+.person[data-gest="pick"] .upper{transform:rotate(42deg)}
+.person[data-gest="pick"] .squash{transform:scale(1.04,.86)}
+/* 걷기 */
+.person[data-walk="1"] .leg-a{animation:walkA .22s ease-in-out infinite alternate}
+.person[data-walk="1"] .leg-b{animation:walkB .22s ease-in-out infinite alternate}
+@keyframes walkA{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes walkB{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+.person[data-walk="1"] .bob{animation:bobW .22s ease-in-out infinite alternate}
+@keyframes bobW{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.person[data-walk="1"][data-gest=""] .arm-l{animation:swingL .22s ease-in-out infinite alternate}
+.person[data-walk="1"][data-gest=""] .arm-r{animation:swingR .22s ease-in-out infinite alternate}
+@keyframes swingL{from{transform:rotate(26deg)}to{transform:rotate(-6deg)}}
+@keyframes swingR{from{transform:rotate(6deg)}to{transform:rotate(-26deg)}}
+
+/* ================================================================
+   게임 장면(4~8) 공통 레이아웃
+   ================================================================ */
+.game{background:radial-gradient(130% 90% at 50% 8%,#fbf2dc 0%,#f1deb6 52%,#dcbf8c 100%)}
+.game::before,.game::after{content:"";position:absolute;left:0;right:0;height:12px;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(118deg,rgba(124,53,24,0) 0 5px,rgba(124,53,24,.62) 5px 7px),#e3c48f;
+  border-top:2px solid rgba(124,53,24,.55);border-bottom:2px solid rgba(124,53,24,.55)}
+.game::before{top:0}
+.game::after{bottom:0;transform:scaleX(-1)}
+.frame{position:relative;height:100%;max-width:720px;margin:0 auto;display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head" "main" "foot";row-gap:6px;
+  padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
+.g-head{grid-area:head;text-align:center;min-width:0}
+.g-main{grid-area:main;position:relative;min-height:0;min-width:0}
+.g-foot{grid-area:foot;display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0}
+.g-main svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+.work{touch-action:none;cursor:pointer}
+
+.g-title{font-size:clamp(19px,5.5vw,30px);font-weight:900;color:#6a2c10;letter-spacing:-.02em;line-height:1.2;word-break:keep-all}
+.g-title.big{font-size:clamp(27px,8.2vw,46px);padding-top:6px}
+.g-guide{margin-top:5px;font-size:clamp(13px,3.7vw,18px);font-weight:700;color:#6b4a2b;line-height:1.35;word-break:keep-all}
+.g-desc{max-width:24em;font-size:clamp(15px,4.3vw,20px);font-weight:700;color:#5a3a1c;line-height:1.45;text-align:center;
+  word-break:keep-all;text-wrap:balance}
+.status{min-height:1.45em;font-size:clamp(15px,4.2vw,19px);font-weight:900;color:#8a3d1c;text-align:center;line-height:1.4;word-break:keep-all}
+.status.flash{animation:flash .5s ease}
+@keyframes flash{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}}
+
+/* 게이지 */
+.gauge-row{display:flex;align-items:center;gap:10px;width:100%;max-width:520px}
+.gauge-row b{min-width:3.1em;text-align:right;font-size:clamp(17px,4.8vw,21px);font-weight:900;color:#6a2c10;font-variant-numeric:tabular-nums}
+.gauge{position:relative;flex:1;height:24px;border-radius:13px;background:#cfb688;border:2.5px solid #6b4a2b;overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(60,30,10,.25)}
+.gauge i{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#c9913f,#b5522b)}
+.gauge.ticks::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:linear-gradient(90deg,transparent calc(25% - 1px),rgba(60,30,10,.45) calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(50% - 1px),rgba(60,30,10,.45) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px) calc(75% - 1px),rgba(60,30,10,.45) calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px))}
+.btn-row{display:flex;gap:12px;justify-content:center;width:100%}
+
+/* 도구 상자 */
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:620px}
+.tools.nudge{animation:nudge .45s ease}
+@keyframes nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.tool{flex:0 0 calc((100% - 16px) / 3);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:0;padding:6px 4px 7px;border-radius:18px;
+  border:3px solid #b9986a;background:#fcf5e2;font:inherit;color:inherit;text-align:center;cursor:grab;touch-action:none;
+  box-shadow:0 4px 0 #b9986a;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+.tool svg{width:42px;height:42px;flex:none;pointer-events:none}
+.tool span{min-width:0;pointer-events:none;line-height:1.25}
+.tool b{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:900;color:#4a2f1c;white-space:nowrap}
+.tool em{display:block;font-style:normal;font-size:clamp(11px,3vw,13px);font-weight:700;color:#8a5a34;white-space:nowrap}
+.tool.sel{border-color:#b5522b;background:#ffe6bd;box-shadow:0 4px 0 #8a3d1c,0 0 0 4px rgba(181,82,43,.22);transform:translateY(-2px)}
+.tools.wait .tool:not(.sel){animation:pulse 1.4s ease-in-out infinite}
+@media (min-width:600px){.tool{flex-basis:calc((100% - 32px) / 5)}}
+#ghost{position:fixed;left:0;top:0;width:64px;height:64px;z-index:60;pointer-events:none;display:none;
+  filter:drop-shadow(0 4px 4px rgba(40,20,5,.35))}
+#ghost svg{width:100%;height:100%;display:block}
+
+/* 온도 */
+.temp-row{display:flex;align-items:center;gap:12px;margin:8px auto 0;max-width:520px}
+.temp-num{min-width:3.5em;text-align:right;font-size:clamp(38px,11.5vw,58px);font-weight:900;line-height:1;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;color:#6b4a2b}
+.temp-gauge i{background:linear-gradient(90deg,#f0c04a,#ee7d2b 55%,#d2321a)}
+
+/* 토기 · 효과 */
+.mk-comb{stroke-width:1.7}
+.mk-wave{stroke-width:2.1}
+.mk-dot{stroke-width:5.4}
+.mk-line{stroke-width:1.6}
+.mk-acorn{stroke-width:2}
+.press{transform-box:fill-box;transform-origin:50% 50%;animation:press .55s ease-out forwards}
+@keyframes press{0%{opacity:.26;transform:scale(.5)}100%{opacity:0;transform:scale(1.8)}}
+.wob.knead{transform-box:fill-box;transform-origin:50% 100%;animation:wob .2s ease-in-out infinite alternate}
+@keyframes wob{from{transform:scale(1.014,.986)}to{transform:scale(.986,1.014)}}
+.hint{pointer-events:none;transition:opacity .4s}
+.hint.off{opacity:0}
+.hint-hand{animation:rub 1.1s ease-in-out infinite alternate}
+@keyframes rub{from{transform:translate(104px,262px)}to{transform:translate(214px,244px)}}
+.tw{transform-box:fill-box;transform-origin:50% 50%;animation:tw 1.5s ease-in-out infinite backwards}
+@keyframes tw{0%,100%{transform:scale(.35) rotate(0);opacity:.25}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.sparks{opacity:0;transition:opacity .4s}
+.sparks.on{opacity:1}
+
+/* 가마 */
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .6s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) skewX(0)}35%{transform:scale(.92,1.1) skewX(4deg)}70%{transform:scale(1.06,.92) skewX(-4deg)}100%{transform:scale(.96,1.07) skewX(2deg)}}
+.fl-o{fill:var(--fo,#d8842c)}
+.fl-m{fill:var(--fm,#f0a53a)}
+.fl-c{fill:var(--fc,#ffd66b)}
+.ember{animation:glint .9s ease-in-out infinite alternate}
+.spark{animation:spark 1.1s ease-out forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--sx,10px),-120px)}}
+.wind{fill:none;stroke-linecap:round;stroke-dasharray:42 100;stroke-dashoffset:42;opacity:0;animation:wind .7s ease-out forwards}
+.wind-b{stroke:rgba(84,138,168,.55);stroke-width:9}
+.wind-f{stroke:#fff;stroke-width:4.2}
+@keyframes wind{0%{stroke-dashoffset:42;opacity:0}18%{opacity:1}75%{opacity:.9}100%{stroke-dashoffset:-100;opacity:0}}
+.fan-hit{cursor:grab}
+.fan-arrow{animation:arrow .7s ease-in-out infinite alternate}
+@keyframes arrow{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+
+/* 완성 */
+.pop{transform-box:fill-box;transform-origin:50% 85%}
+.pop.go{animation:pop 1s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes pop{0%{transform:scale(.2);opacity:0}55%{opacity:1}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.rays-in{animation:spin 26s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.confetti{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-24px;display:block;border-radius:2px;opacity:.95;animation:fall linear both}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0)}100%{transform:translate3d(var(--dx,20px),108vh,0) rotate(var(--rot,540deg))}}
+
+/* 가로로 낮은 화면(스마트폰 가로) : 좌우 2단 배치 */
+@media (orientation:landscape) and (max-height:540px){
+  .frame{max-width:none;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"main head" "main foot";column-gap:16px;padding:20px 18px 22px}
+  .g-foot{justify-content:flex-end}
+  .g-title{font-size:20px}
+  .g-title.big{font-size:28px}
+  .g-guide,.g-desc{font-size:14px}
+  .btn{min-height:46px}
+  .btn.big{min-height:54px;font-size:22px}
+  .tools{gap:6px}
+  .tool{flex-basis:calc((100% - 12px) / 3);padding:3px 4px 4px}
+  .tool svg{width:30px;height:30px}
+  .tool em{display:none}
+  .temp-num{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn.big,.btn.ready,.cloud-in,.shaft,.mote,.rays-in{animation:none}
+}
+</style>
+<div id="app">
+
+  <!-- 1장면 : 토기가 없던 시절 -->
+  <section class="scene story" id="scene1">
+    <svg class="world" id="w1" role="img" aria-label="신석기 시대 마을에서 두 사람이 이야기하는 장면"><g class="cam"></g></svg>
+    <div class="nav"><button class="btn" type="button" data-next="2">다음</button></div>
+  </section>
+
+  <!-- 2장면 : 물을 옮기는 문제 -->
+  <section class="scene story" id="scene2">
+    <svg class="world" id="w2" role="img" aria-label="우물가에서 물을 바라보는 장면"><g class="cam"></g></svg>
+    <div class="nav"><button class="btn" type="button" data-next="3">다음</button></div>
+  </section>
+
+  <!-- 3장면 : 토기 만들기 결심 -->
+  <section class="scene story" id="scene3">
+    <svg class="world" id="w3" role="img" aria-label="숲에서 열매를 줍는 장면"><g class="cam"></g></svg>
+    <div class="nav"><button class="btn" type="button" data-next="4">다음</button></div>
+  </section>
+
+  <!-- 4장면 : 게임 시작 -->
+  <section class="scene game" id="scene4"><div class="frame">
+    <header class="g-head"><h1 class="g-title big">빗살무늬 토기 만들기</h1></header>
+    <div class="g-main"><svg id="svg4" viewBox="0 0 320 372" role="img" aria-label="완성된 빗살무늬 토기 예시"></svg></div>
+    <footer class="g-foot">
+      <p class="g-desc">흙을 빚고, 무늬를 새기고, 불에 구워 나만의 토기를 완성해 보세요!</p>
+      <button class="btn big" type="button" id="startBtn">게임 시작</button>
+    </footer>
+  </div></section>
+
+  <!-- 5장면 : 찰흙 빚기 -->
+  <section class="scene game" id="scene5"><div class="frame">
+    <header class="g-head">
+      <h2 class="g-title">1단계. 찰흙으로 토기 빚기</h2>
+      <p class="g-guide">찰흙을 손가락으로 문질러 토기 모양을 만들어 보세요!</p>
+    </header>
+    <div class="g-main"><svg id="svg5" class="work" viewBox="0 0 320 372"></svg></div>
+    <footer class="g-foot">
+      <div class="status" id="status5" aria-live="polite"></div>
+      <div class="gauge-row"><div class="gauge ticks"><i id="gauge5"></i></div><b id="pct5">0%</b></div>
+      <div class="btn-row"><button class="btn" type="button" id="next5" disabled>다음으로</button></div>
+    </footer>
+  </div></section>
+
+  <!-- 6장면 : 무늬 새기기 -->
+  <section class="scene game" id="scene6"><div class="frame">
+    <header class="g-head">
+      <h2 class="g-title">2단계. 토기에 무늬 새기기</h2>
+      <p class="g-guide">도구를 골라 토기 위에 문질러 무늬를 새겨 보세요!</p>
+    </header>
+    <div class="g-main"><svg id="svg6" class="work" viewBox="0 0 320 372"></svg></div>
+    <footer class="g-foot">
+      <div class="status" id="status6" aria-live="polite"></div>
+      <div class="tools" id="tools6">
+        <button class="tool" type="button" data-tool="comb"><i class="ti"></i><span><b>조개껍데기</b><em>빗살무늬</em></span></button>
+        <button class="tool" type="button" data-tool="wave"><i class="ti"></i><span><b>동물의 뼈</b><em>물결무늬</em></span></button>
+        <button class="tool" type="button" data-tool="dot"><i class="ti"></i><span><b>돌</b><em>점무늬</em></span></button>
+        <button class="tool" type="button" data-tool="line"><i class="ti"></i><span><b>나뭇가지</b><em>선무늬</em></span></button>
+        <button class="tool" type="button" data-tool="acorn"><i class="ti"></i><span><b>도토리</b><em>반원무늬</em></span></button>
+      </div>
+      <div class="btn-row">
+        <button class="btn sub" type="button" id="clear6">무늬 지우기</button>
+        <button class="btn" type="button" id="next6" disabled>다음으로</button>
+      </div>
+    </footer>
+  </div></section>
+
+  <!-- 7장면 : 토기 굽기 -->
+  <section class="scene game" id="scene7"><div class="frame">
+    <header class="g-head">
+      <h2 class="g-title">3단계. 불에 토기 굽기</h2>
+      <p class="g-guide">부채를 위아래로 움직여 불을 세게 피워 보세요!</p>
+      <div class="temp-row">
+        <div class="temp-num" id="tempNum">20℃</div>
+        <div class="gauge temp-gauge"><i id="gauge7"></i></div>
+      </div>
+    </header>
+    <div class="g-main"><svg id="svg7" class="work" viewBox="0 0 360 556"></svg></div>
+    <footer class="g-foot"><div class="status" id="status7" aria-live="polite"></div></footer>
+  </div></section>
+
+  <!-- 8장면 : 완성 -->
+  <section class="scene game" id="scene8">
+    <div class="confetti" id="confetti"></div>
+    <div class="frame">
+      <header class="g-head"><h2 class="g-title big">토기 완성!</h2></header>
+      <div class="g-main"><svg id="svg8" viewBox="0 0 320 372" role="img" aria-label="내가 만든 빗살무늬 토기"></svg></div>
+      <footer class="g-foot">
+        <p class="g-desc">축하합니다! 나만의 신석기 시대 토기를 완성했어요!</p>
+        <button class="btn" type="button" id="restartBtn">처음으로</button>
+      </footer>
+    </div>
+  </section>
+
+  <div id="fade"><p id="caption"></p></div>
+  <div id="ghost"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================================================================
+   1. 유틸리티
+   ================================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const linear = t => t;
+const f1 = n => Math.round(n * 10) / 10;
+const f2 = n => Math.round(n * 100) / 100;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(el);
+  return el;
+}
+/* 항상 같은 그림이 나오도록 하는 난수 */
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hexCache = {};
+const rgbOf = h => hexCache[h] || (hexCache[h] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+function mix(a, b, t) {
+  const A = rgbOf(a), B = rgbOf(b);
+  return `rgb(${Math.round(lerp(A[0], B[0], t))},${Math.round(lerp(A[1], B[1], t))},${Math.round(lerp(A[2], B[2], t))})`;
+}
+/* 화면 좌표 → SVG 요소의 좌표 */
+function toLocal(el, e) {
+  const m = el.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  const i = m.inverse();
+  return { x: i.a * e.clientX + i.c * e.clientY + i.e, y: i.b * e.clientX + i.d * e.clientY + i.f };
+}
+/* 장면이 바뀌면 자동으로 멈추는 기다림 / 움직임 */
+let runId = 0;
+const wait = ms => new Promise(res => { const id = runId; setTimeout(() => { if (id === runId) res(); }, ms); });
+function tween(ms, fn, ease = smooth) {
+  return new Promise(res => {
+    const id = runId, t0 = performance.now();
+    const step = now => {
+      if (id !== runId) return;
+      const t = clamp((now - t0) / ms, 0, 1);
+      fn(ease(t));
+      if (t < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+}
+function retrigger(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
+
+const LINE = '#3a2212';
+const ST = `stroke="${LINE}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
+
+/* ================================================================
+   2. 게임 상태
+   ================================================================ */
+const newState = () => ({
+  scene: 0,
+  shape: 0,      // 찰흙 성형 진행도 0~1
+  marks: [],     // 새긴 무늬 [{tool:'comb'|'wave'|'dot'|'line'|'acorn', d:'SVG 경로', op:드래그 번호}]
+  temp: 20       // 가마 온도(℃)
+});
+let state = newState();
+
+/* ================================================================
+   3. 토기 모델 : 형태 · 색 · 무늬
+   ================================================================ */
+const POT = { CX: 150, N_RIM: 10, N_SIDE: 26 };
+const FINAL = { wt: 118, ry: 20, top: 52, bot: 320, a: 2.2, b: 0.62, bg: 0 };
+
+/* 입구(반타원) + 옆선으로 이루어진 오른쪽 절반 윤곽 */
+function familyHalf(p) {
+  const pts = [];
+  for (let i = 0; i < POT.N_RIM; i++) {
+    const ph = (i / POT.N_RIM) * Math.PI / 2;
+    pts.push([p.wt * Math.sin(ph), p.top - p.ry * Math.cos(ph)]);
+  }
+  for (let i = 0; i <= POT.N_SIDE; i++) {
+    const v = i / POT.N_SIDE, u = 1 - Math.pow(1 - v, 1.8);
+    const x = p.wt * Math.pow(Math.max(0, 1 - Math.pow(u, p.a)), p.b) + p.bg * Math.sin(Math.PI * u);
+    pts.push([i === POT.N_SIDE ? 0 : x, p.top + (p.bot - p.top) * u]);
+  }
+  return pts;
+}
+/* 처음의 찰흙 덩어리 */
+function lumpHalf(A, n, ph) {
+  const cy = 262, Bt = 58, Bb = 58, pts = [], total = POT.N_RIM + POT.N_SIDE;
+  for (let i = 0; i <= total; i++) {
+    const th = (i < POT.N_RIM ? (i / POT.N_RIM) * 0.3 : 0.3 + 0.7 * ((i - POT.N_RIM) / POT.N_SIDE)) * Math.PI;
+    const c = Math.cos(th), s = Math.max(0, Math.sin(th));
+    const x = i === 0 || i === total ? 0 : A * Math.pow(s, 0.8) * (1 + n * Math.sin(3 * th + ph));
+    pts.push([x, c >= 0 ? cy - Bt * c : cy + Bb * Math.pow(-c, 0.62)]);
+  }
+  return pts;
+}
+const keyOf = (p, open) => {
+  const q = Object.assign({}, FINAL, p), half = familyHalf(q);
+  return { R: half, L: half, rim: { y: q.top, rx: q.wt, ry: q.ry, op: 1 }, open };
+};
+/* 0% · 25% · 50% · 75% · 100% 단계의 모양 */
+const KEYS = [
+  { R: lumpHalf(110, 0.05, 0.6), L: lumpHalf(104, 0.06, 2.2), rim: { y: 214, rx: 34, ry: 7, op: 0 }, open: { rx: 0, ry: 0 } },
+  keyOf({ wt: 72, ry: 14, top: 196, a: 3.0, b: 0.42, bg: 24 }, { rx: 36, ry: 7 }),
+  keyOf({ wt: 93, ry: 17, top: 152, a: 2.7, b: 0.48, bg: 9 }, { rx: 72, ry: 12.5 }),
+  keyOf({ wt: 108, ry: 19, top: 100, a: 2.4, b: 0.55, bg: 2 }, { rx: 95, ry: 16 }),
+  keyOf({}, { rx: 107, ry: 16.5 })
+];
+function potShape(p) {
+  p = clamp(p, 0, 1);
+  const f = p * 4, i = Math.min(3, Math.floor(f));
+  let t = f - i;
+  t = lerp(t, smooth(t), 0.6);                       // 단계 사이를 부드럽게
+  const A = KEYS[i], B = KEYS[i + 1];
+  const mp = (a, b) => a.map((q, k) => [lerp(q[0], b[k][0], t), lerp(q[1], b[k][1], t)]);
+  const mo = (a, b) => { const o = {}; for (const k in a) o[k] = lerp(a[k], b[k], t); return o; };
+  return { R: mp(A.R, B.R), L: mp(A.L, B.L), rim: mo(A.rim, B.rim), open: mo(A.open, B.open) };
+}
+function outlinePoints(sh) {
+  const pts = [], n = sh.R.length - 1;
+  for (let i = 0; i <= n; i++) pts.push([POT.CX + sh.R[i][0], sh.R[i][1]]);
+  for (let i = n - 1; i >= 1; i--) pts.push([POT.CX - sh.L[i][0], sh.L[i][1]]);
+  return pts;
+}
+function smoothClosed(pts) {
+  const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let m = mid(pts[n - 1], pts[0]), d = `M${f2(m[0])},${f2(m[1])}`;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i]; m = mid(p, pts[(i + 1) % n]);
+    d += `Q${f2(p[0])},${f2(p[1])} ${f2(m[0])},${f2(m[1])}`;
+  }
+  return d + 'Z';
+}
+/* 무늬를 새길 수 있는 몸통 바깥면(입구 앞쪽 곡선 아래) */
+function bodyPath(sh) {
+  const r = sh.rim, n = sh.R.length - 1;
+  let d = `M${f2(POT.CX - r.rx)},${f2(r.y)} A${f2(r.rx)},${f2(r.ry)} 0 0 0 ${f2(POT.CX + r.rx)},${f2(r.y)}`;
+  for (let i = POT.N_RIM + 1; i <= n; i++) d += `L${f2(POT.CX + sh.R[i][0])},${f2(sh.R[i][1])}`;
+  for (let i = n - 1; i > POT.N_RIM; i--) d += `L${f2(POT.CX - sh.L[i][0])},${f2(sh.L[i][1])}`;
+  return d + 'Z';
+}
+const halfW = y => {
+  const u = clamp((y - FINAL.top) / (FINAL.bot - FINAL.top), 0, 1);
+  return FINAL.wt * Math.pow(Math.max(0, 1 - Math.pow(u, FINAL.a)), FINAL.b);
+};
+function insideBody(x, y) {
+  const dx = Math.abs(x - POT.CX);
+  if (dx >= FINAL.wt || y >= FINAL.bot) return false;
+  if (y < FINAL.top + FINAL.ry * Math.sqrt(1 - (dx / FINAL.wt) ** 2)) return false;
+  return dx < halfW(y);
+}
+function pointInPoly(pts, x, y) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
+
+/* 젖은 찰흙 → 구워진 적갈색 */
+const WET = { edge: '#7a5338', hi: '#b9936d', base: '#94694a', lo: '#5f3f2a', rim: '#ab8463', in1: '#22140d', in2: '#6a4a34', mk: '#3d2415', mkHi: '#d8b792' };
+const FIRED = { edge: '#9c4420', hi: '#eda766', base: '#c0602e', lo: '#7d3216', rim: '#dc8c52', in1: '#26100a', in2: '#8a3c1c', mk: '#5a210e', mkHi: '#f8c592' };
+
+let potSeq = 0;
+function createPot(parent) {
+  const id = 'pot' + (++potSeq), r = rng(7 + potSeq);
+  let speck = '';
+  for (let i = 0; i < 80; i++) {
+    speck += `<circle cx="${f1(30 + r() * 240)}" cy="${f1(36 + r() * 286)}" r="${f1(0.6 + r() * 1.4)}" fill="${r() < 0.55 ? '#2b1608' : '#fff2d8'}" opacity="${f2(0.1 + r() * 0.14)}"/>`;
+  }
+  const g = svg('g', { class: 'pot' }, parent);
+  g.innerHTML = `
+    <defs>
+      <linearGradient id="${id}-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0"/><stop offset=".27"/><stop offset=".62"/><stop offset="1"/></linearGradient>
+      <linearGradient id="${id}-s" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#1a0a00" stop-opacity="0"/><stop offset="1" stop-color="#1a0a00" stop-opacity=".36"/></linearGradient>
+      <linearGradient id="${id}-i" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset=".7"/></linearGradient>
+      <clipPath id="${id}-c"><path/></clipPath>
+      <clipPath id="${id}-m"><path/></clipPath>
+    </defs>
+    <path class="p-sil" fill="url(#${id}-b)"/>
+    <g clip-path="url(#${id}-c)">
+      <g>${speck}</g>
+      <path class="p-shade" fill="url(#${id}-s)"/>
+      <ellipse cx="94" cy="192" rx="13" ry="78" fill="#fff" opacity=".14" transform="rotate(9 94 192)"/>
+      <g class="p-fx"></g>
+    </g>
+    <g clip-path="url(#${id}-m)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="p-hi" transform="translate(.9,1)" opacity=".55"></g>
+      <g class="p-lo"></g>
+    </g>
+    <path class="p-line" fill="none" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse class="p-rim" cx="${POT.CX}" stroke="${LINE}" stroke-width="2.6"/>
+    <ellipse class="p-open" cx="${POT.CX}" fill="url(#${id}-i)" stroke="${LINE}" stroke-width="2"/>`;
+  const q = s => g.querySelector(s);
+  const el = {
+    sil: q('.p-sil'), shade: q('.p-shade'), line: q('.p-line'), rim: q('.p-rim'), open: q('.p-open'),
+    clip: q(`#${id}-c path`), body: q(`#${id}-m path`), hi: q('.p-hi'), lo: q('.p-lo'),
+    bStops: $$(`#${id}-b stop`, g), iStops: $$(`#${id}-i stop`, g)
+  };
+  const api = {
+    g, fx: q('.p-fx'), outline: [], bake: -1,
+    setShape(p) {
+      const sh = potShape(p);
+      api.outline = outlinePoints(sh);
+      const d = smoothClosed(api.outline);
+      el.sil.setAttribute('d', d); el.shade.setAttribute('d', d); el.line.setAttribute('d', d); el.clip.setAttribute('d', d);
+      el.body.setAttribute('d', bodyPath(sh));
+      el.rim.setAttribute('cy', f2(sh.rim.y)); el.rim.setAttribute('rx', f2(sh.rim.rx)); el.rim.setAttribute('ry', f2(sh.rim.ry));
+      el.rim.setAttribute('opacity', f2(sh.rim.op));
+      el.open.setAttribute('cy', f2(sh.rim.y + sh.rim.ry * 0.06));
+      el.open.setAttribute('rx', f2(sh.open.rx)); el.open.setAttribute('ry', f2(sh.open.ry));
+      el.open.style.display = sh.open.rx < 1 ? 'none' : '';
+    },
+    setBake(b) {
+      b = clamp(b, 0, 1);
+      if (Math.abs(b - api.bake) < 0.002) return;
+      api.bake = b;
+      const c = k => mix(WET[k], FIRED[k], b);
+      ['edge', 'hi', 'base', 'lo'].forEach((k, i) => el.bStops[i].setAttribute('stop-color', c(k)));
+      el.iStops[0].setAttribute('stop-color', c('in2')); el.iStops[1].setAttribute('stop-color', c('in1'));
+      el.rim.setAttribute('fill', c('rim'));
+      el.hi.setAttribute('stroke', c('mkHi')); el.lo.setAttribute('stroke', c('mk'));
+    },
+    /* 무늬 한 덩어리를 추가하고, 그리는 동안 계속 갱신할 수 있는 손잡이를 돌려준다 */
+    addMark(mark) {
+      const a = svg('path', { class: 'mk-' + mark.tool, d: mark.d }, el.hi);
+      const b = svg('path', { class: 'mk-' + mark.tool, d: mark.d }, el.lo);
+      return { update() { a.setAttribute('d', mark.d); b.setAttribute('d', mark.d); } };
+    },
+    setMarks(list) { api.clearMarks(); list.forEach(m => { if (m.d) api.addMark(m); }); },
+    clearMarks() { el.hi.textContent = ''; el.lo.textContent = ''; }
+  };
+  api.setShape(1); api.setBake(0);
+  return api;
+}
+
+/* 4장면 예시 토기에 넣을 빗살무늬 */
+function exampleMarks() {
+  const cx = POT.CX, F = FINAL; let d = '';
+  const seg = (x1, y1, x2, y2) => { d += `M${f1(x1)},${f1(y1)}L${f1(x2)},${f1(y2)}`; };
+  for (let row = 0; row < 4; row++) {                   // 입구 둘레의 짧은 빗금 띠
+    const off = 13 + row * 11.5, yy = F.top + off, W = halfW(yy), ry = F.ry * (1 - off / 300), sl = row % 2 ? 1 : -1;
+    for (let a = -84; a <= 84; a += 3.6) {
+      const ar = a * Math.PI / 180, x = cx + W * Math.sin(ar), y = yy + ry * Math.cos(ar), k = Math.cos(ar);
+      seg(x - 2.7 * sl * k, y - 4.4, x + 2.7 * sl * k, y + 4.4);
+    }
+  }
+  for (let y = F.top + 68; y <= F.bot - 46; y += 6.2) {    // 몸통의 생선뼈 무늬
+    for (let k = 0; k < 6; k++) {
+      const a0 = (-90 + 30 * k) * Math.PI / 180, a1 = (-60 + 30 * k) * Math.PI / 180, up = k % 2 === 0;
+      const y0 = y + (up ? 14 : 0), y1 = y + (up ? 0 : 14);
+      seg(cx + halfW(y0) * Math.sin(a0), y0 + 6 * Math.cos(a0), cx + halfW(y1) * Math.sin(a1), y1 + 6 * Math.cos(a1));
+    }
+  }
+  [F.bot - 30, F.bot - 19].forEach((yy, row) => {         // 바닥 가까이의 빗금
+    const W = halfW(yy), sl = row % 2 ? 1 : -1;
+    for (let a = -80; a <= 80; a += 9) {
+      const ar = a * Math.PI / 180, x = cx + W * Math.sin(ar), y = yy + 3 * Math.cos(ar);
+      seg(x - 2.4 * sl, y - 4, x + 2.4 * sl, y + 4);
+    }
+  });
+  return [{ tool: 'comb', d }];
+}
+
+/* 뾰족한 바닥을 세워 두는 돌판과 모래 더미 (뒤쪽 / 앞쪽) */
+function standMarkup() {
+  const r = rng(77); let dots = '', sp = '';
+  for (let i = 0; i < 26; i++) dots += `<circle cx="${f1(96 + r() * 128)}" cy="${f1(314 + r() * 18)}" r="${f1(0.7 + r())}" fill="${r() < 0.5 ? '#8a6a3c' : '#fff2cf'}" opacity=".7"/>`;
+  for (let i = 0; i < 18; i++) sp += `<circle cx="${f1(36 + r() * 250)}" cy="${f1(322 + r() * 26)}" r="${f1(0.8 + r() * 1.2)}" fill="#5a5248" opacity=".45"/>`;
+  return {
+    back: `
+      <ellipse cx="160" cy="356" rx="152" ry="13" fill="rgba(60,30,10,.2)"/>
+      <path d="M20,332 Q26,317 58,315 L262,314 Q294,317 300,332 Q304,348 280,354 L42,355 Q14,350 20,332 Z" fill="#8f877a" ${ST}/>
+      <path d="M30,331 Q40,321 62,320 L260,319 Q284,321 291,331 Q262,338 160,339 Q60,338 30,331 Z" fill="#b3ab9d"/>
+      <path d="M64,346 l22,-3 M210,348 l30,-4 M130,349 l16,1" stroke="#5a5248" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+      ${sp}
+      <ellipse cx="160" cy="323" rx="76" ry="13" fill="#c2a06c" stroke="#7a5a34" stroke-width="2.2"/>`,
+    front: `
+      <path d="M86,326 Q98,307 126,310 Q144,303 161,309 Q180,303 197,310 Q224,308 235,326 Q238,338 160,340 Q82,338 86,326 Z" fill="#dcbd88" stroke="#7a5a34" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M98,322 Q112,313 128,315 M170,313 Q186,309 198,314" fill="none" stroke="#f3dcae" stroke-width="2.4" stroke-linecap="round"/>
+      ${dots}`
+  };
+}
+const starPath = 'M0,-10 Q1.6,-1.6 10,0 Q1.6,1.6 0,10 Q-1.6,1.6 -10,0 Q-1.6,-1.6 0,-10Z';
+const star = (x, y, s, delay, fill = '#ffe27a') =>
+  `<g transform="translate(${x},${y}) scale(${s})"><path class="tw" style="animation-delay:${delay}s" d="${starPath}" fill="${fill}" stroke="#b5822a" stroke-width=".9"/></g>`;
+
+/* ================================================================
+   4. 캐릭터(신석기인 A · B)와 말풍선
+   ================================================================ */
+function fruit(type) {
+  return type === 'acorn'
+    ? `<ellipse cx="0" cy="1.5" rx="6" ry="7.4" fill="#bd7b3a" stroke="${LINE}" stroke-width="1.8"/><path d="M-6.6,-2 Q0,-10.5 6.6,-2 Q0,-.4 -6.6,-2Z" fill="#6b4226" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0,-7.4 L.6,-10.4" stroke="${LINE}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="-2.2" cy="2.4" rx="1.4" ry="2.8" fill="#e6b070" opacity=".85"/>`
+    : `<circle r="7.6" fill="#c9372c" stroke="${LINE}" stroke-width="1.8"/><circle cx="-2.5" cy="-2.7" r="2.2" fill="#f39484"/><path d="M0,-7 Q1,-11 4,-12" fill="none" stroke="${LINE}" stroke-width="1.6" stroke-linecap="round"/><path d="M4,-12 Q9.5,-13.5 10.5,-8.6 Q6,-8 4,-12Z" fill="#6a9a40" stroke="${LINE}" stroke-width="1.2" stroke-linejoin="round"/>`;
+}
+
+function personMarkup(kind) {
+  const A = kind === 'A';
+  const sk = A ? '#e3a878' : '#f4cba2', skd = A ? '#c98a5c' : '#dfa67c', hr = A ? '#4b2d19' : '#2a1a12';
+  const leg = (x, cls) => `<g transform="translate(${x},-70)"><g class="leg-rot ${cls}">
+      <path d="M-8.5,-4 L-8,56 Q-8,63 0,63 Q8,63 8,56 L8.5,-4 Z" fill="${sk}" ${ST}/>
+      <path d="M-11,60 Q-12,70 -1,70 L11,70 Q15,70 14,64 Q12,57 4,58 L-6,58 Q-10,58 -11,60 Z" fill="${A ? '#7a5230' : '#a67644'}" ${ST}/>
+    </g></g>`;
+  const arm = (x, cls) => `<g transform="translate(${x},-129)"><g class="arm-rot ${cls}">
+      <path d="M-7.5,-2 Q-9,28 -7.5,48 Q-9,60 0,61 Q9,60 7.5,48 Q9,28 7.5,-2 Q0,-9 -7.5,-2 Z" fill="${sk}" ${ST}/>
+      ${A ? `<path d="M-7.6,39 L7.6,39" stroke="#7a5230" stroke-width="4.5" stroke-linecap="round"/>`
+          : `<path d="M-7.6,41 L7.6,41" stroke="#fbf1dc" stroke-width="4" stroke-linecap="round"/><path d="M-7.6,36 L7.6,36" stroke="#b5522b" stroke-width="2.4" stroke-linecap="round"/>`}
+    </g></g>`;
+  const torso = A ? `
+      <path d="M-31,-136 Q-36,-100 -37,-64 L-30,-56 L-23,-64 L-15,-55 L-7,-64 L1,-55 L9,-64 L17,-55 L25,-64 L31,-56 L37,-64 Q36,-100 31,-136 Q16,-144 0,-141 Q-16,-144 -31,-136 Z" fill="#c9965c" ${ST}/>
+      <g fill="#9a6a3a"><ellipse cx="-20" cy="-112" rx="4.5" ry="3.2"/><ellipse cx="-24" cy="-76" rx="4" ry="3"/><ellipse cx="-4" cy="-72" rx="4.5" ry="3"/><ellipse cx="20" cy="-70" rx="4" ry="3"/><ellipse cx="22" cy="-122" rx="4" ry="3"/><ellipse cx="-6" cy="-104" rx="3.6" ry="2.6"/></g>
+      <path d="M-31,-136 Q-6,-126 34,-88 L36,-102 Q10,-134 -14,-142 Q-24,-141 -31,-136 Z" fill="#f1e2c4" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-22,-133 l3,5 M-10,-129 l3,5 M2,-121 l3,5 M13,-112 l3,5 M24,-102 l3,5" stroke="#c9b48a" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M-36.5,-92 Q0,-84 36.5,-92 L37,-84 Q0,-76 -37,-84 Z" fill="#6b4226" ${ST}/>
+      <circle cx="-12" cy="-83" r="4.6" fill="#8a5a34" stroke="${LINE}" stroke-width="2"/>
+      <path d="M-13,-79 l-4,12 M-10,-79 l2,13" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#fbf4e2" stroke="${LINE}" stroke-width="1.5" stroke-linejoin="round"><path d="M-13,-138 l3,9 l3,-8Z"/><path d="M-3,-136 l3,10 l3,-10Z"/><path d="M7,-137 l3,9 l3,-9Z"/></g>` : `
+      <path d="M-29,-136 Q-36,-96 -40,-52 Q0,-44 40,-52 Q36,-96 29,-136 Q14,-143 0,-140 Q-14,-143 -29,-136 Z" fill="#ecd59e" ${ST}/>
+      <g fill="none" stroke="#cfae6a" stroke-width="1.7" stroke-linecap="round"><path d="M-30,-118 Q0,-113 30,-118"/><path d="M-32,-106 Q0,-101 32,-106"/><path d="M-36,-74 Q0,-68 36,-74"/></g>
+      <path d="M-38.5,-64 Q0,-56 38.5,-64 L40,-52 Q0,-44 -40,-52 Z" fill="#b5522b" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-33,-54 l6,-6 l6,7 l6,-7 l6,8 l6,-8 l6,8 l6,-8 l6,7 l6,-7 l6,6" fill="none" stroke="#f6e3b6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-12,-141 L0,-123 L12,-141 Q0,-137 -12,-141 Z" fill="${sk}" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-35,-93 Q0,-86 35,-93 L35.6,-85 Q0,-78 -35.6,-85 Z" fill="#8a3d1c" ${ST}/>
+      <path d="M14,-88 l-3,15 M18,-88 l5,13" stroke="#8a3d1c" stroke-width="3.4" stroke-linecap="round"/>
+      <g fill="#fffaf0" stroke="${LINE}" stroke-width="1.3"><circle cx="-15" cy="-132" r="3"/><circle cx="-8" cy="-125.5" r="3.2"/><circle cx="0" cy="-121.5" r="3.6"/><circle cx="8" cy="-125.5" r="3.2"/><circle cx="15" cy="-132" r="3"/></g>`;
+  const hairBack = A ? '' : `<path d="M-41,-10 Q-58,28 -47,62 Q-37,71 -27,60 Q-35,28 -30,-2 Z M41,-10 Q58,28 47,62 Q37,71 27,60 Q35,28 30,-2 Z" fill="${hr}" ${ST}/>`;
+  const hairFront = A ? `
+      <path d="M-44,-4 Q-53,-44 -25,-50 Q-19,-63 -7,-52 Q4,-65 14,-52 Q28,-61 31,-46 Q53,-40 44,-2 L37,-18 L30,-7 L21,-21 L12,-9 L3,-22 L-6,-9 L-15,-21 L-23,-8 L-31,-19 L-38,-6 Z" fill="${hr}" ${ST}/>
+      <path d="M-44,-25 Q0,-38 44,-25 L45,-17 Q0,-30 -45,-17 Z" fill="#b5522b" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-4,-29 l4,9 l4,-9Z" fill="#fbf4e2" stroke="${LINE}" stroke-width="1.5" stroke-linejoin="round"/>` : `
+      <circle cx="0" cy="-51" r="15.5" fill="${hr}" ${ST}/>
+      <path d="M-25,-59 L25,-44" stroke="${LINE}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-25,-59 L25,-44" stroke="#f6eedb" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M-44,3 Q-53,-46 0,-48 Q53,-46 44,3 Q36,-20 6,-27 Q0,-31 -6,-27 Q-36,-20 -44,3 Z" fill="${hr}" ${ST}/>`;
+  return `<g class="person p${kind}" data-exp="neutral" data-gest="">
+    <ellipse cx="0" cy="3" rx="46" ry="8" fill="rgba(40,22,8,.28)"/>
+    <g class="squash">
+      ${leg(-12, 'leg-a')}${leg(12, 'leg-b')}
+      <g class="bob"><g class="upper">
+        <path d="M-7,-152 L-7,-138 Q0,-134 7,-138 L7,-152 Z" fill="${skd}" ${ST}/>
+        ${torso}
+        <g transform="translate(0,-184)"><g class="head-rot">
+          ${hairBack}
+          <circle cx="-41" cy="6" r="8" fill="${sk}" ${ST}/><circle cx="41" cy="6" r="8" fill="${sk}" ${ST}/>
+          <ellipse cx="0" cy="0" rx="42" ry="40" fill="${sk}" ${ST}/>
+          <ellipse cx="-26" cy="17" rx="8" ry="5" fill="#ef8a6a" opacity=".42"/><ellipse cx="26" cy="17" rx="8" ry="5" fill="#ef8a6a" opacity=".42"/>
+          ${A ? `<g fill="${skd}"><circle cx="-29" cy="11" r="1.3"/><circle cx="-24" cy="9" r="1.3"/><circle cx="24" cy="9" r="1.3"/><circle cx="29" cy="11" r="1.3"/></g>` : ''}
+          ${hairFront}
+          <g transform="translate(-15,-11)"><path class="brow brow-l" d="M-8,1 Q0,-3 8,0" fill="none" stroke="${hr}" stroke-width="${A ? 4.2 : 3}" stroke-linecap="round"/></g>
+          <g transform="translate(15,-11)"><path class="brow brow-r" d="M-8,0 Q0,-3 8,1" fill="none" stroke="${hr}" stroke-width="${A ? 4.2 : 3}" stroke-linecap="round"/></g>
+          <g class="eyes">
+            <g class="eye"><ellipse cx="-15" cy="3" rx="5.5" ry="${A ? 6.5 : 7.2}" fill="#2b1a10"/><circle cx="-13.2" cy=".6" r="2" fill="#fff"/></g>
+            <g class="eye"><ellipse cx="15" cy="3" rx="5.5" ry="${A ? 6.5 : 7.2}" fill="#2b1a10"/><circle cx="16.8" cy=".6" r="2" fill="#fff"/></g>
+            ${A ? '' : `<path d="M-21,-2 L-25.5,-5 M21,-2 L25.5,-5" stroke="#2b1a10" stroke-width="2" stroke-linecap="round"/>`}
+          </g>
+          <g class="eyes-happy" fill="none" stroke="#2b1a10" stroke-width="3.2" stroke-linecap="round"><path d="M-22,5 Q-15,-5 -8,5"/><path d="M8,5 Q15,-5 22,5"/></g>
+          <path d="M-2.5,11 Q0,14 2.5,11" fill="none" stroke="${skd}" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="mouth m-smile" d="M-8,20 Q0,27.5 8,20" fill="none" stroke="${LINE}" stroke-width="2.7" stroke-linecap="round"/>
+          <path class="mouth m-sad" d="M-8,26 Q0,18.5 8,26" fill="none" stroke="${LINE}" stroke-width="2.7" stroke-linecap="round"/>
+          <g class="mouth m-talk"><ellipse cx="0" cy="23" rx="7" ry="6.4" fill="#7a2a1c" stroke="${LINE}" stroke-width="2.2"/><ellipse cx="0" cy="26.4" rx="4" ry="2.4" fill="#e3725c"/></g>
+          <g class="mouth m-wow"><path d="M-11,18 Q0,37 11,18 Z" fill="#7a2a1c" stroke="${LINE}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-5,26 Q0,31 5,26 Q0,23.5 -5,26Z" fill="#e3725c"/></g>
+          <ellipse class="mouth m-o" cx="3" cy="23" rx="3.6" ry="4.2" fill="#7a2a1c" stroke="${LINE}" stroke-width="2.2"/>
+          <g transform="translate(49,-10)"><path class="sweat" d="M0,-9 Q7,2 0,7 Q-7,2 0,-9 Z" fill="#9bd8f2" stroke="#3f8fb5" stroke-width="1.8"/></g>
+        </g></g>
+        ${arm(-31, 'arm-l')}${arm(31, 'arm-r')}
+        <g class="carry"></g>
+      </g></g>
+    </g>
+  </g>`;
+}
+
+function createPerson(kind, parent) {
+  const pos = svg('g', {}, parent);
+  pos.innerHTML = personMarkup(kind);
+  const root = pos.firstElementChild, set = (k, v) => root.setAttribute('data-' + k, v);
+  const p = {
+    el: pos, root, x: 0, y: 0, carryEl: root.querySelector('.carry'),
+    pos(x, y) { p.x = x; p.y = y; pos.setAttribute('transform', `translate(${f1(x)},${f1(y)})`); },
+    exp: v => set('exp', v), talk: on => set('talk', on ? 1 : 0), gest: v => set('gest', v), look: v => set('look', v),
+    head: v => set('head', v), walk: on => set('walk', on ? 1 : 0), hop: on => set('hop', on ? 1 : 0),
+    reset() { p.exp('neutral'); p.talk(0); p.gest(''); p.look(''); p.head(''); p.walk(0); p.hop(0); p.carryEl.textContent = ''; }
+  };
+  return p;
+}
+
+const estWidth = s => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x1100 ? 1 : ch === ' ' ? 0.3 : /[.,!?]/.test(ch) ? 0.34 : 0.58), 0);
+function createBubble(layer, o) {
+  const FS = 22, LH = 31, PX = 20, PY = 15;
+  const g = svg('g', { class: 'bubble' }, layer), inn = svg('g', { class: 'bubble-in' }, g);
+  const path = svg('path', { fill: '#fffaf0', stroke: LINE, 'stroke-width': 3, 'stroke-linejoin': 'round' }, inn);
+  const text = svg('text', { 'font-size': FS, 'font-weight': 700, fill: '#2b1a10', 'text-anchor': 'middle' }, inn);
+  o.lines.forEach((ln, i) => { svg('tspan', { x: o.cx, y: f1(o.top + PY + FS * 0.86 + i * LH) }, text).textContent = ln; });
+  const est = Math.max(...o.lines.map(estWidth)) * FS;
+  let w = 0; try { w = text.getBBox().width; } catch (e) { w = 0; }
+  if (!w || w < est * 0.6) w = est;
+  w += PX * 2;
+  const h = PY * 2 + FS + (o.lines.length - 1) * LH, r = 18;
+  const x0 = f1(o.cx - w / 2), x1 = f1(o.cx + w / 2), y0 = o.top, y1 = o.top + h;
+  const bx = clamp(o.baseX, x0 + r + 14, x1 - r - 14), my = (y1 + o.tipY) / 2, mx = (bx + o.tipX) / 2;
+  path.setAttribute('d', `M${x0 + r},${y0} H${x1 - r} Q${x1},${y0} ${x1},${y0 + r} V${y1 - r} Q${x1},${y1} ${x1 - r},${y1} H${bx + 12} Q${mx + 7},${my} ${o.tipX},${o.tipY} Q${mx - 7},${my} ${bx - 12},${y1} H${x0 + r} Q${x0},${y1} ${x0},${y1 - r} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} Z`);
+  return { el: g, show() { g.classList.add('show'); }, hide() { g.classList.remove('show'); } };
+}
+
+/* ================================================================
+   5. 배경 그림
+   ================================================================ */
+const grass = (x, y, s, c) => `<path transform="translate(${f1(x)},${f1(y)}) scale(${f1(s)})" d="M0,0 Q-3,-11 -8,-15 M0,0 Q0,-13 1,-20 M0,0 Q4,-10 9,-14" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><g class="cloud-in" fill="#fffaf0" opacity=".86"><ellipse cx="0" cy="0" rx="48" ry="15"/><ellipse cx="-22" cy="-10" rx="24" ry="14"/><ellipse cx="14" cy="-15" rx="29" ry="17"/></g></g>`;
+function tree(x, y, s, pal) {
+  const c = [['#4f7d3a', '#74a04c', '#2c4a22'], ['#5f8c3c', '#86b257', '#35532a'], ['#3f6f3c', '#5f9450', '#233f24']][pal % 3];
+  return `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-10,2 Q-6,-40 -9,-86 L9,-86 Q6,-40 12,2 Q0,7 -10,2 Z" fill="#6b4a2b" ${ST}/>
+    <path d="M-2,-20 Q-3,-50 -1,-78" fill="none" stroke="#4a2f1c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <path d="M-58,-92 C-80,-110 -64,-148 -36,-148 C-34,-180 6,-194 28,-168 C58,-174 78,-142 62,-118 C80,-98 60,-68 34,-76 C20,-58 -14,-58 -24,-76 C-48,-66 -72,-78 -58,-92 Z" fill="${c[0]}" stroke="${c[2]}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M-36,-134 C-36,-160 -2,-176 18,-158 C2,-162 -18,-152 -22,-130 C-28,-126 -36,-128 -36,-134 Z" fill="${c[1]}" opacity=".85"/>
+    <path d="M22,-112 C36,-116 48,-108 46,-96 C38,-104 30,-104 22,-100 Z" fill="${c[1]}" opacity=".6"/>
+  </g>`;
+}
+const pine = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-7,2 L-6,-30 L6,-30 L7,2 Z" fill="#6b4a2b" ${ST}/>
+    <path d="M0,-176 L-30,-116 L-17,-118 L-44,-68 L-23,-71 L-54,-20 L54,-20 L23,-71 L44,-68 L17,-118 L30,-116 Z" fill="#3f6b3a" stroke="#1f3a1f" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M0,-164 L-16,-126 L-6,-128 L-22,-92 L-10,-94 L-24,-60" fill="none" stroke="#5f9450" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+  </g>`;
+const hut = (x, y, s, pre) => `<g transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="0" cy="5" rx="122" ry="13" fill="rgba(60,35,15,.22)"/>
+    <path d="M-8,-126 L-22,-158 M8,-126 L22,-158 M0,-130 L2,-163" stroke="${LINE}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M-8,-126 L-22,-158 M8,-126 L22,-158 M0,-130 L2,-163" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-112,2 Q-66,-66 -14,-130 Q0,-138 14,-130 Q66,-66 112,2 Q0,14 -112,2 Z" fill="url(#${pre}thatch)" ${ST}/>
+    <g fill="none" stroke="#8a6428" stroke-width="2" stroke-linecap="round" opacity=".8">
+      <path d="M-10,-122 Q-50,-60 -92,0"/><path d="M-4,-124 Q-30,-60 -58,6"/><path d="M0,-124 Q-6,-60 -22,8"/><path d="M4,-124 Q10,-60 24,8"/><path d="M8,-122 Q36,-60 60,6"/><path d="M12,-120 Q54,-60 94,0"/>
+    </g>
+    <g fill="none" stroke="#6b4a22" stroke-width="2.6" stroke-linecap="round" opacity=".85"><path d="M-43,-90 Q0,-80 43,-90"/><path d="M-76,-44 Q0,-30 76,-44"/></g>
+    <path d="M-27,7 L-19,-50 Q0,-64 19,-50 L27,7 Z" fill="#2e1c10" ${ST}/>
+    <path d="M-23,5 L-16,-47 Q0,-59 16,-47 L23,5" fill="none" stroke="#8a5a34" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+const flameMarkup = (x, y, s, i) => `<g transform="translate(${x},${y}) scale(${s})"><g class="flame" style="animation-duration:${(0.46 + (i % 4) * 0.12).toFixed(2)}s;animation-delay:-${(i * 0.19).toFixed(2)}s">
+    <path class="fl-o" d="M0,0 C-30,-4 -40,-40 -20,-64 C-18,-50 -8,-46 -6,-60 C-2,-82 8,-94 2,-114 C26,-94 42,-58 30,-28 C26,-12 14,-2 0,0 Z"/>
+    <path class="fl-m" d="M0,-2 C-20,-6 -26,-30 -12,-46 C-10,-36 -4,-34 -2,-44 C2,-58 8,-66 6,-80 C22,-62 28,-40 20,-22 C16,-10 8,-3 0,-2 Z"/>
+    <path class="fl-c" d="M1,-4 C-10,-8 -12,-22 -4,-32 C-2,-26 2,-26 4,-36 C12,-28 14,-18 10,-10 C8,-6 4,-4 1,-4 Z"/>
+  </g></g>`;
+
+function scatter(seed, n, x0, x1, y0, y1, fn) {
+  const r = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) s += fn(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), r);
+  return s;
+}
+const pebble = (x, y, r) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4 + r() * 7)}" ry="${f1(3 + r() * 3)}" fill="${r() < 0.5 ? '#a89c8a' : '#8f8474'}" stroke="${LINE}" stroke-width="1.6"/>`;
+function farForest(seed, y, cols) {
+  const r = rng(seed); let s = '';
+  for (let x = -880; x < 2080; x += 30 + r() * 26) {
+    const h = 30 + r() * 34;
+    s += `<ellipse cx="${f1(x)}" cy="${f1(y - h * 0.45)}" rx="${f1(19 + r() * 15)}" ry="${f1(h * 0.6)}" fill="${cols[(r() * cols.length) | 0]}"/>`;
+  }
+  return s;
+}
+
+/* 1장면 : 신석기 시대 마을 */
+function bgVillage() {
+  return `<defs>
+    <linearGradient id="v-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b074"/><stop offset=".5" stop-color="#f8d9a2"/><stop offset="1" stop-color="#fbf0d6"/></linearGradient>
+    <linearGradient id="v-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79b62"/><stop offset=".25" stop-color="#d5a96e"/><stop offset="1" stop-color="#a9783f"/></linearGradient>
+    <linearGradient id="v-thatch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98c3f"/><stop offset=".45" stop-color="#e0bd6a"/><stop offset="1" stop-color="#a97a33"/></linearGradient>
+  </defs>
+  <rect x="-900" y="-800" width="3000" height="1260" fill="url(#v-sky)"/>
+  <circle cx="770" cy="170" r="96" fill="#fff6d0" opacity=".3"/><circle cx="770" cy="170" r="52" fill="#fff2bd"/>
+  ${cloud(470, 120, 1.1)}${cloud(1010, 210, 0.9)}${cloud(150, 220, 1.2)}${cloud(650, 40, 0.8)}
+  <path d="M-900,470 L-900,345 Q-700,262 -520,318 Q-380,232 -200,300 Q-60,214 110,292 Q240,206 400,280 Q520,196 690,268 Q820,204 960,276 Q1100,214 1260,290 Q1420,232 1600,300 Q1800,250 2100,330 L2100,470 Z" fill="#c5cfb0"/>
+  <path d="M-900,470 L-900,395 Q-640,330 -430,372 Q-260,318 -60,366 Q120,310 320,360 Q520,300 700,352 Q900,306 1080,360 Q1290,318 1480,368 Q1700,330 2100,392 L2100,470 Z" fill="#a3b68c"/>
+  ${farForest(11, 452, ['#6f9156', '#5e8349', '#7c9d60', '#557a45'])}
+  <rect x="-900" y="446" width="3000" height="1200" fill="url(#v-ground)"/>
+  <path d="M-900,452 Q-300,440 200,458 Q560,470 900,456 Q1300,442 2100,462 L2100,482 Q1300,464 900,478 Q560,492 200,480 Q-300,464 -900,476 Z" fill="#a9d6da"/>
+  <path d="M-200,458 Q200,466 520,472 M700,470 Q1000,462 1300,456" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" class="glint"/>
+  <ellipse cx="600" cy="622" rx="470" ry="82" fill="#e0b981" opacity=".55"/>
+  ${hut(250, 528, 1.02, 'v-')}${hut(602, 500, 0.6, 'v-')}${hut(968, 524, 0.92, 'v-')}
+  <g transform="translate(905,470)"><circle class="smoke" r="9" fill="#a39a8c"/><circle class="smoke" r="9" fill="#a39a8c" style="animation-delay:1.1s"/><circle class="smoke" r="9" fill="#a39a8c" style="animation-delay:2.2s"/></g>
+  <g transform="translate(905,572)">
+    <ellipse cx="0" cy="4" rx="40" ry="9" fill="rgba(60,30,10,.25)"/>
+    <path d="M-26,2 L20,-8 M-20,-8 L26,2" stroke="#5a3a1c" stroke-width="8" stroke-linecap="round"/>
+    <g style="--fo:#e8782a;--fm:#f6a93a;--fc:#ffe07a">${flameMarkup(0, 0, 0.42, 1)}${flameMarkup(-14, 2, 0.28, 2)}${flameMarkup(14, 2, 0.3, 3)}</g>
+    <g fill="#9a8f80" stroke="${LINE}" stroke-width="1.8"><ellipse cx="-30" cy="6" rx="9" ry="6"/><ellipse cx="-12" cy="10" rx="9" ry="6"/><ellipse cx="10" cy="10" rx="9" ry="6"/><ellipse cx="30" cy="6" rx="9" ry="6"/></g>
+  </g>
+  <g transform="translate(96,566)" stroke="${LINE}" stroke-linecap="round">
+    <path d="M-50,6 L-40,-92 M50,6 L40,-92" stroke-width="7"/><path d="M-50,6 L-40,-92 M50,6 L40,-92" stroke="#8a5a34" stroke-width="3.4"/>
+    <path d="M-52,-84 L52,-84" stroke-width="6"/><path d="M-52,-84 L52,-84" stroke="#8a5a34" stroke-width="2.8"/>
+    <g fill="#c9c2b4" stroke-width="2"><path d="M-24,-82 Q-34,-58 -24,-36 Q-14,-58 -24,-82 Z M-24,-36 l-6,10 l12,0 Z"/><path d="M2,-82 Q-8,-58 2,-36 Q12,-58 2,-82 Z M2,-36 l-6,10 l12,0 Z"/><path d="M27,-82 Q17,-58 27,-36 Q37,-58 27,-82 Z M27,-36 l-6,10 l12,0 Z"/></g>
+  </g>
+  ${scatter(12, 44, -350, 1550, 520, 700, (x, y, r) => grass(x, y, 0.7 + r() * 0.6, r() < 0.5 ? '#6f8f45' : '#8aa350'))}
+  ${scatter(13, 24, -350, 1550, 520, 700, pebble)}
+  <g transform="translate(602,588)">
+    <path d="M-50,-4 Q-32,-15 0,-12 Q34,-16 52,-4 Q58,7 36,13 Q0,19 -38,13 Q-60,7 -50,-4 Z" fill="#b98b55" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M-26,3 Q-12,-19 3,-12 Q18,-19 27,3 Q0,11 -26,3 Z" fill="#ecca62" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="#b98a2c"><circle cx="-10" cy="-2" r="1.4"/><circle cx="-2" cy="-7" r="1.4"/><circle cx="7" cy="-3" r="1.4"/><circle cx="14" cy="1" r="1.4"/><circle cx="-16" cy="2" r="1.4"/><circle cx="1" cy="2" r="1.4"/></g>
+    <g transform="translate(36,6) scale(.75)">${fruit('berry')}</g><g transform="translate(-38,7) scale(.75)">${fruit('acorn')}</g><g transform="translate(-30,-3) scale(.7)">${fruit('berry')}</g>
+  </g>`;
+}
+
+/* 2장면 : 우물가 */
+function wellMarkup() {
+  const r = rng(23); let wall = '';
+  for (let row = 0; row < 3; row++) {
+    const n = 7;
+    for (let i = -1; i < n; i++) {
+      const a0 = -Math.PI / 2 + Math.PI * ((i + (row % 2 ? 0.5 : 0)) / n), a1 = a0 + Math.PI / n;
+      const xa = 88 * Math.sin(Math.max(a0, -Math.PI / 2)), xb = 88 * Math.sin(Math.min(a1, Math.PI / 2));
+      if (xb - xa < 4) continue;
+      const am = (Math.max(a0, -Math.PI / 2) + Math.min(a1, Math.PI / 2)) / 2;
+      wall += `<rect x="${f1(xa + 1.2)}" y="${f1(28 * Math.cos(am) + row * 17.5 + 2)}" width="${f1(xb - xa - 2.4)}" height="15" rx="5.5" fill="${['#9d9384', '#877d6e', '#aaa08e', '#8f8575'][(r() * 4) | 0]}" stroke="${LINE}" stroke-width="2"/>`;
+    }
+  }
+  return `<g transform="translate(684,548)">
+    <ellipse cx="0" cy="62" rx="112" ry="26" fill="rgba(60,35,15,.22)"/>
+    <ellipse cx="0" cy="0" rx="88" ry="28" fill="#b9b0a0" ${ST}/>
+    <ellipse cx="0" cy="1" rx="70" ry="20" fill="url(#w-water)" stroke="${LINE}" stroke-width="2.2"/>
+    <g fill="none" stroke="#e8fbff" stroke-width="1.8"><ellipse class="ripple" cx="-8" cy="3" rx="40" ry="11"/><ellipse class="ripple" cx="-8" cy="3" rx="40" ry="11" style="animation-delay:1.3s"/></g>
+    <path class="glint" d="M-44,-2 q10,-5 22,-4 M14,8 q12,2 26,-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-88,0 L-88,50 A88,28 0 0 0 88,50 L88,0 A88,28 0 0 1 -88,0 Z" fill="#6f665a" ${ST}/>
+    <g clip-path="url(#w-wall)">${wall}</g>
+    <path d="M-88,0 A88,28 0 0 0 88,0" fill="none" stroke="${LINE}" stroke-width="2.6"/>
+    <path d="M-80,44 q10,-10 22,-2 q8,8 -4,14 q-14,2 -18,-12Z M52,58 q10,-10 20,-6 q6,8 -6,13Z" fill="#6f9145" opacity=".9"/>
+    <g fill="#9a8f80" stroke="${LINE}" stroke-width="2"><ellipse cx="-98" cy="66" rx="13" ry="8"/><ellipse cx="96" cy="70" rx="15" ry="9"/><ellipse cx="74" cy="80" rx="9" ry="6"/></g>
+  </g>`;
+}
+function bgWell() {
+  return `<defs>
+    <linearGradient id="w-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8e6"/><stop offset=".55" stop-color="#dcefdc"/><stop offset="1" stop-color="#f6f0cf"/></linearGradient>
+    <linearGradient id="w-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8b560"/><stop offset=".3" stop-color="#b9bf6c"/><stop offset="1" stop-color="#8e9a4a"/></linearGradient>
+    <linearGradient id="w-thatch" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98c3f"/><stop offset=".45" stop-color="#e0bd6a"/><stop offset="1" stop-color="#a97a33"/></linearGradient>
+    <linearGradient id="w-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245f78"/><stop offset="1" stop-color="#4aa0b8"/></linearGradient>
+    <clipPath id="w-wall"><path d="M-88,0 L-88,50 A88,28 0 0 0 88,50 L88,0 A88,28 0 0 1 -88,0 Z"/></clipPath>
+  </defs>
+  <rect x="-900" y="-800" width="3000" height="1260" fill="url(#w-sky)"/>
+  <circle cx="330" cy="150" r="90" fill="#fffbe0" opacity=".4"/><circle cx="330" cy="150" r="46" fill="#fff8cf"/>
+  ${cloud(560, 150, 1.2)}${cloud(900, 90, 1)}${cloud(120, 250, 0.9)}${cloud(1180, 230, 1.1)}
+  <path d="M-900,470 L-900,350 Q-680,270 -500,322 Q-340,240 -160,306 Q0,226 170,300 Q310,220 470,288 Q600,214 760,280 Q900,222 1040,286 Q1200,226 1360,300 Q1560,246 2100,340 L2100,470 Z" fill="#b5cfb4"/>
+  <path d="M-900,470 L-900,400 Q-620,340 -410,380 Q-240,326 -40,372 Q150,322 350,366 Q540,312 720,360 Q910,316 1100,366 Q1300,326 1500,374 Q1720,340 2100,398 L2100,470 Z" fill="#8fb07e"/>
+  ${farForest(21, 456, ['#5d8a4a', '#4f7c40', '#6c9856', '#477238'])}
+  <rect x="-900" y="448" width="3000" height="1200" fill="url(#w-ground)"/>
+  <ellipse cx="640" cy="616" rx="330" ry="74" fill="#d9b67c" opacity=".9"/>
+  <path d="M-900,600 Q-200,560 330,598 L340,640 Q-200,610 -900,660 Z" fill="#d9b67c" opacity=".9"/>
+  ${hut(300, 498, 0.46, 'w-')}
+  ${pine(70, 540, 1.25)}${tree(190, 556, 1.45, 1)}${tree(446, 500, 0.72, 0)}${tree(915, 548, 1.5, 2)}${pine(1050, 536, 1.35)}${tree(1170, 566, 1.3, 1)}${pine(-90, 560, 1.5)}${tree(1340, 550, 1.4, 0)}
+  ${scatter(22, 60, -350, 1550, 500, 700, (x, y, r) => grass(x, y, 0.7 + r() * 0.7, r() < 0.5 ? '#5d7a3a' : '#7d9a48'))}
+  ${scatter(24, 16, -350, 1550, 520, 700, pebble)}
+  ${scatter(25, 18, -300, 1500, 520, 690, (x, y, r) => `<g transform="translate(${f1(x)},${f1(y)})"><path d="M0,0 L0,-11" stroke="#5d7a3a" stroke-width="2"/><circle cy="-13" r="3.6" fill="${r() < 0.5 ? '#fff6d8' : '#f3b0a0'}" stroke="${LINE}" stroke-width="1.2"/><circle cy="-13" r="1.3" fill="#e0a43a"/></g>`)}
+  ${wellMarkup()}`;
+}
+
+/* 3장면 : 숲속 */
+function bgForest() {
+  const r = rng(31); let far = '', can1 = 'M-900,-800 L2100,-800 L2100,150', can2 = 'M-900,-800 L2100,-800 L2100,96';
+  for (let i = 0; i < 46; i++) { const x = -860 + i * 64 + r() * 30; far += `<rect x="${f1(x)}" y="-800" width="${f1(10 + r() * 16)}" height="1364" fill="${r() < 0.5 ? '#587c4c' : '#4c6f44'}" opacity=".85"/>`; }
+  for (let x = 2100; x > -900; x -= 150) can1 += ` Q${x - 75},${f1(150 + r() * 80)} ${x - 150},${f1(120 + r() * 50)}`;
+  for (let x = 2100; x > -900; x -= 120) can2 += ` Q${x - 60},${f1(80 + r() * 60)} ${x - 120},${f1(60 + r() * 40)}`;
+  const trunk = (x, w) => `<path d="M${x - w / 2},-800 L${x - w / 2},516 Q${x - w / 2 - 6},556 ${x - w / 2 - 30},574 L${x + w / 2 + 30},574 Q${x + w / 2 + 6},556 ${x + w / 2},516 L${x + w / 2},-800 Z" fill="#5c3f26" ${ST}/>
+    <path d="M${x - w * 0.2},-800 L${x - w * 0.22},500 M${x + w * 0.15},-800 L${x + w * 0.2},470 M${x - w * 0.02},180 L${x},420" fill="none" stroke="#3f2a18" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+    <path d="M${x - w / 2 + 3},-800 L${x - w / 2 + 3},500" stroke="#7d5a38" stroke-width="5" opacity=".5"/>
+    <path d="M${x - w / 2 - 26},572 q10,-22 ${w / 2 + 20},-16 q${w / 2},-10 ${w / 2 + 30},16 Z" fill="#5f8a3a" opacity=".9"/>`;
+  const bush = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})">
+    <path d="M-62,2 Q-76,-30 -48,-40 Q-44,-66 -14,-58 Q4,-78 26,-58 Q54,-64 54,-36 Q78,-24 64,2 Z" fill="#3f7a36" stroke="#1c351a" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M-40,-34 Q-36,-54 -14,-50 Q-4,-64 14,-52 Q0,-52 -8,-42 Q-26,-44 -40,-34 Z" fill="#5a9a48" opacity=".8"/>
+    <g fill="#d23a2e" stroke="#5a140e" stroke-width="1.4"><circle cx="-34" cy="-16" r="4.6"/><circle cx="-12" cy="-30" r="4.6"/><circle cx="12" cy="-18" r="4.6"/><circle cx="34" cy="-34" r="4.6"/><circle cx="40" cy="-10" r="4.6"/><circle cx="-4" cy="-8" r="4.6"/></g>
+  </g>`;
+  return `<defs>
+    <linearGradient id="f-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8a4c"/><stop offset=".6" stop-color="#6f9a55"/><stop offset="1" stop-color="#3c5f33"/></linearGradient>
+    <radialGradient id="f-light" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4f6b4" stop-opacity=".85"/><stop offset="1" stop-color="#f4f6b4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="f-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d7240"/><stop offset=".3" stop-color="#7a6034"/><stop offset="1" stop-color="#523d20"/></linearGradient>
+    <radialGradient id="f-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="-900" y="-800" width="3000" height="1400" fill="url(#f-bg)"/>
+  <ellipse cx="620" cy="300" rx="520" ry="400" fill="url(#f-light)"/>
+  ${far}
+  <path d="M-900,470 Q-700,420 -520,462 Q-360,410 -180,458 Q0,416 170,460 Q340,414 520,458 Q700,412 880,460 Q1060,416 1240,462 Q1420,420 1600,464 Q1800,430 2100,470 L2100,580 L-900,580 Z" fill="#3d6a36"/>
+  <g fill="#fff8c8"><path class="shaft" d="M560,-800 L700,-800 L500,600 L330,600 Z"/><path class="shaft" d="M860,-800 L960,-800 L850,600 L720,600 Z" style="animation-delay:1.6s"/><path class="shaft" d="M140,-800 L230,-800 L130,600 L10,600 Z" style="animation-delay:.8s"/></g>
+  ${trunk(-240, 70)}${trunk(60, 60)}${trunk(318, 78)}${trunk(446, 30)}${trunk(752, 34)}${trunk(900, 88)}${trunk(1160, 64)}${trunk(1420, 76)}
+  <path d="${can1} Z" fill="#2a4725"/><path d="${can2} Z" fill="#3d6630"/>
+  ${bush(200, 572, 1.1)}${bush(470, 566, 0.8)}${bush(770, 564, 0.85)}${bush(1030, 574, 1.15)}${bush(1300, 570, 1)}${bush(-140, 572, 1.1)}
+  <rect x="-900" y="560" width="3000" height="1200" fill="url(#f-ground)"/>
+  <path d="M-900,560 Q-600,548 -300,560 Q0,550 300,561 Q600,550 900,561 Q1200,550 1500,561 Q1800,552 2100,560 L2100,576 L-900,576 Z" fill="#6f9145"/>
+  ${scatter(32, 70, -350, 1550, 574, 730, (x, y, q) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(5 + q() * 5)}" ry="${f1(2.4 + q() * 2)}" transform="rotate(${f1(q() * 180)} ${f1(x)} ${f1(y)})" fill="${['#c98a3c', '#b5622b', '#d9a24a', '#6f8a3a'][(q() * 4) | 0]}" opacity=".8"/>`)}
+  ${scatter(33, 30, -350, 1550, 566, 600, (x, y, q) => grass(x, y, 0.7 + q() * 0.6, q() < 0.5 ? '#6f9a45' : '#8ab552'))}
+  ${scatter(34, 7, -300, 1500, 640, 720, (x, y) => `<g transform="translate(${f1(x)},${f1(y)})"><path d="M-3,0 L-2,-12 L2,-12 L3,0 Z" fill="#f3e6cc" stroke="${LINE}" stroke-width="1.6"/><path d="M-11,-11 Q0,-26 11,-11 Z" fill="#c9562e" stroke="${LINE}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="-3" cy="-15" r="1.6" fill="#fff6e0"/><circle cx="4" cy="-17" r="1.3" fill="#fff6e0"/></g>`)}
+  ${scatter(35, 22, 100, 1100, 180, 540, (x, y, q) => `<circle class="mote" cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.4 + q() * 1.6)}" fill="#fbf7b8" style="animation-delay:-${f1(q() * 6)}s"/>`)}`;
+}
+
+/* 7장면 : 흙 가마 */
+function kilnMarkup() {
+  const r = rng(5), OPEN = 'M70,258 L70,165 C70,95 125,66 180,66 C235,66 290,95 290,165 L290,258 Z';
+  const BODY = 'M14,262 C4,140 60,24 180,20 C300,24 356,140 346,262 Q180,284 14,262 Z';
+  const stone = (x, y, rx, ry, rot) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})" fill="${['#9c9282', '#857b6c', '#a89d8a', '#8f8372'][(r() * 4) | 0]}" stroke="${LINE}" stroke-width="2.2"/>`;
+  let stones = '', tex = '', embers = '';
+  for (let i = 0; i <= 12; i++) {
+    const a = Math.PI - (i / 12) * Math.PI;
+    stones += stone(180 + 123 * Math.cos(a), 168 - 114 * Math.sin(a), 15 + r() * 3, 11 + r() * 2, 90 - a * 180 / Math.PI);
+  }
+  [198, 228, 254].forEach(y => { stones += stone(57, y, 13, 14.5, 0) + stone(303, y, 13, 14.5, 0); });
+  for (let y = 60; y < 260; y += 26) tex += `<path d="M0,${y} Q180,${y + 22} 360,${y}" fill="none" stroke="#5a3418" stroke-width="2.2" opacity=".22"/>`;
+  for (let i = 0; i < 16; i++) { const x = 20 + r() * 320, y = 40 + r() * 215; tex += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(8 + r() * 14)}" ry="${f1(5 + r() * 7)}" fill="${r() < 0.5 ? '#d2a673' : '#7f5330'}" opacity=".3"/>`; }
+  for (let i = 0; i < 14; i++) { const x = 24 + r() * 312, y = 44 + r() * 205; tex += `<path d="M${f1(x)},${f1(y)} l${f1(8 + r() * 8)},${f1(-3 + r() * 6)}" stroke="#ead29a" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>`; }
+  for (let i = 0; i < 14; i++) embers += `<circle class="ember" cx="${f1(84 + r() * 192)}" cy="${f1(240 + r() * 16)}" r="${f1(2 + r() * 2.6)}" fill="${r() < 0.5 ? '#ffb347' : '#ff7a2a'}" style="animation-delay:-${f1(r())}s"/>`;
+  return `<defs>
+    <radialGradient id="k-earth" cx=".34" cy=".22" r=".95"><stop offset="0" stop-color="#cfa06c"/><stop offset=".55" stop-color="#a06e42"/><stop offset="1" stop-color="#74492a"/></radialGradient>
+    <radialGradient id="k-glowg" cx=".5" cy=".72" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#ff8a2a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/></radialGradient>
+    <clipPath id="k-bclip"><path d="${BODY}"/></clipPath>
+    <clipPath id="k-oclip"><path d="${OPEN}"/></clipPath>
+    <linearGradient id="k-fan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d48c"/><stop offset="1" stop-color="#c79e52"/></linearGradient>
+    <clipPath id="k-fanclip"><path d="M0,50 C-36,48 -80,26 -78,-14 C-76,-50 -38,-66 0,-66 C38,-66 76,-50 78,-14 C80,26 36,48 0,50 Z"/></clipPath>
+  </defs>
+  <g transform="translate(0,30)">
+    <ellipse cx="180" cy="266" rx="178" ry="22" fill="#b98b58" stroke="#7a5230" stroke-width="2.2"/>
+    <ellipse id="k-outglow" cx="180" cy="272" rx="126" ry="15" fill="#ffb14a" opacity="0"/>
+    <g id="k-smoke" opacity=".3" transform="translate(180,24)"><circle class="smoke" r="10" fill="#8b8378"/><circle class="smoke" r="10" fill="#8b8378" style="animation-delay:.85s"/><circle class="smoke" r="10" fill="#8b8378" style="animation-delay:1.7s"/><circle class="smoke" r="10" fill="#8b8378" style="animation-delay:2.55s"/></g>
+    <path d="${BODY}" fill="url(#k-earth)" ${ST}/>
+    <g clip-path="url(#k-bclip)">${tex}</g>
+    <ellipse cx="180" cy="31" rx="25" ry="8.5" fill="#2a160c" ${ST}/>
+    <path id="k-in" d="${OPEN}" fill="#2a160c"/>
+    <g id="k-inside" clip-path="url(#k-oclip)">
+      <ellipse id="k-glow" cx="180" cy="226" rx="150" ry="170" fill="url(#k-glowg)" opacity=".12"/>
+      <g id="k-fb" transform="translate(180,254) scale(.34)">${flameMarkup(-64, 0, 1.15, 0)}${flameMarkup(62, 0, 1.2, 1)}${flameMarkup(0, 0, 1.5, 2)}</g>
+      <g id="k-pot" transform="translate(96,70.8) scale(.56)"></g>
+      <ellipse id="k-potglow" cx="180" cy="170" rx="80" ry="96" fill="#ff8a2a" opacity="0"/>
+      <g ${ST}>
+        <rect x="88" y="238" width="104" height="17" rx="8.5" fill="#6b4226" transform="rotate(-6 140 246)"/>
+        <rect x="168" y="240" width="104" height="17" rx="8.5" fill="#7a4d2c" transform="rotate(6 220 248)"/>
+        <ellipse cx="90" cy="252" rx="6" ry="8.5" fill="#c9965c" transform="rotate(-6 90 252)"/>
+        <ellipse cx="270" cy="254" rx="6" ry="8.5" fill="#c9965c" transform="rotate(6 270 254)"/>
+      </g>
+      ${embers}
+      <g id="k-ff" transform="translate(180,260) scale(.45)">${flameMarkup(-86, 0, 0.62, 3)}${flameMarkup(-44, 0, 0.5, 4)}${flameMarkup(40, 0, 0.52, 5)}${flameMarkup(84, 0, 0.6, 6)}${flameMarkup(0, 2, 0.36, 7)}</g>
+      <g id="k-sparks"></g>
+    </g>
+    <path d="${OPEN}" fill="none" ${ST}/>
+    ${stones}
+    ${grass(22, 270, 1.1, '#5d7a3a')}${grass(338, 272, 1.1, '#6f8f45')}${grass(48, 280, 0.9, '#6f8f45')}${grass(314, 282, 0.9, '#5d7a3a')}
+  </g>
+  <g id="k-wind"></g>
+  <g class="hint" id="k-hint">
+    <g transform="translate(40,420)"><path class="fan-arrow" d="M0,-36 L-14,-17 L-5.5,-17 L-5.5,17 L-14,17 L0,36 L14,17 L5.5,17 L5.5,-17 L14,-17 Z" fill="#fff8e6" stroke="#8a3d1c" stroke-width="2.6" stroke-linejoin="round"/></g>
+    <g transform="translate(320,420)"><path class="fan-arrow" d="M0,-36 L-14,-17 L-5.5,-17 L-5.5,17 L-14,17 L0,36 L14,17 L5.5,17 L5.5,-17 L14,-17 Z" fill="#fff8e6" stroke="#8a3d1c" stroke-width="2.6" stroke-linejoin="round"/></g>
+  </g>
+  <g transform="translate(180,420) scale(1.18)"><g id="k-fan">
+    
+    <path d="M-7,40 L-6,78 Q0,87 6,78 L7,40 Z" fill="#7a5230" ${ST}/>
+    <path d="M-2,54 L-1.5,76" stroke="#5a3a1c" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M0,50 C-36,48 -80,26 -78,-14 C-76,-50 -38,-66 0,-66 C38,-66 76,-50 78,-14 C80,26 36,48 0,50 Z" fill="url(#k-fan)" ${ST}/>
+    <g clip-path="url(#k-fanclip)" fill="none" stroke-linecap="round">
+      <g stroke="#a8843c" stroke-width="1.7"><path d="M0,50 L0,-70"/><path d="M0,50 L-26,-68"/><path d="M0,50 L26,-68"/><path d="M0,50 L-52,-58"/><path d="M0,50 L52,-58"/><path d="M0,50 L-76,-34"/><path d="M0,50 L76,-34"/><path d="M0,50 L-84,0"/><path d="M0,50 L84,0"/></g>
+      <g stroke="#b9954a" stroke-width="1.6"><path d="M-60,-2 Q0,-56 60,-2"/><path d="M-44,12 Q0,-28 44,12"/><path d="M-27,26 Q0,2 27,26"/><path d="M-72,-20 Q0,-86 72,-20"/></g>
+      <path d="M0,44 C-32,42 -72,22 -70,-13 C-68,-44 -34,-59 0,-59 C34,-59 68,-44 70,-13 C72,22 32,42 0,44 Z" stroke="#8a5a2a" stroke-width="2.2" stroke-dasharray="5 5"/>
+    </g>
+    <path d="M-11,36 L11,36 L9.5,52 L-9.5,52 Z" fill="#b5522b" ${ST}/>
+    <path d="M-10,41 L10,41 M-10,46.5 L10,46.5" stroke="#f6e3b6" stroke-width="1.8" stroke-linecap="round"/>
+    <rect class="fan-hit" x="-100" y="-86" width="200" height="186" fill="#000" fill-opacity="0"/>
+  </g></g>`;
+}
+
+/* 도구 그림 */
+const shellIcon = rot => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(${rot} 30 30)">
+  <path d="M30,54 Q22,54 20,49 Q3,38 6,22 Q10,7 30,7 Q50,7 54,22 Q57,38 40,49 Q38,54 30,54 Z" fill="#f7e8d2" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M9,31 Q30,20 51,31 M13,40 Q30,31 47,40" fill="none" stroke="#eab9a2" stroke-width="2.4" opacity=".85"/>
+  <g fill="none" stroke="#b88f6e" stroke-width="1.7" stroke-linecap="round"><path d="M30,49 L30,9"/><path d="M28,49 L19,11"/><path d="M32,49 L41,11"/><path d="M26,49 L10,18"/><path d="M34,49 L50,18"/><path d="M24,49 L7,29"/><path d="M36,49 L53,29"/></g>
+  <path d="M21,49 Q30,44 39,49 Q38,54 30,54 Q22,54 21,49Z" fill="#e3c4a2" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
+</g></svg>`;
+const boneIcon = rot => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(${rot} 30 30)">
+  <path d="M30,61 Q25,40 26,18 Q19,16 19,9.5 Q19,2 26.5,3 Q30,4 30,7.5 Q30,4 33.5,3 Q41,2 41,9.5 Q41,16 34,18 Q35,40 30,61 Z" fill="#f6eedb" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M28.6,24 Q28,40 30,53" fill="none" stroke="#cdbf9f" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M23,8 q3,-2 5,1 M33,7 q3,-2 5,1" fill="none" stroke="#cdbf9f" stroke-width="1.5" stroke-linecap="round"/>
+</g></svg>`;
+const stoneIcon = (dx, dy) => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(${dx},${dy})">
+  <path d="M9,36 Q5,22 19,14 Q33,6 46,13 Q56,21 52,35 Q48,49 30,51 Q13,51 9,36 Z" fill="#a89c8a" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M16,24 Q24,14 36,15" fill="none" stroke="#d9d1c2" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+  <g fill="#7d7264"><circle cx="38" cy="36" r="1.6"/><circle cx="24" cy="40" r="1.3"/><circle cx="44" cy="25" r="1.2"/></g>
+</g></svg>`;
+const twigIcon = () => `<svg viewBox="0 0 60 60" aria-hidden="true">
+  <path d="M6,55 L52,9" stroke="${LINE}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M6,55 L52,9" stroke="#8a5a34" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M33,28 L42,32" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M33,28 L42,32" stroke="#8a5a34" stroke-width="2" stroke-linecap="round"/>
+  <path d="M42,32 Q50,26 56,32 Q49,38 42,32 Z" fill="#6a9a40" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>`;
+const acornIcon = rot => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(${rot} 30 30)">
+  <ellipse cx="30" cy="35" rx="14" ry="17" fill="#bd7b3a" stroke="${LINE}" stroke-width="2.4"/>
+  <ellipse cx="24.5" cy="37" rx="3" ry="6.5" fill="#e6b070" opacity=".85"/>
+  <path d="M14,27 Q30,8 46,27 Q30,31 14,27 Z" fill="#6b4226" stroke="${LINE}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M20,22 l3,3 M27,18 l2,4 M34,18 l-1,4 M40,22 l-3,3" stroke="#4a2c18" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M30,15 L31,8" stroke="${LINE}" stroke-width="2.6" stroke-linecap="round"/>
+</g></svg>`;
+const TOOLS = {
+  comb: { name: '조개껍데기', pattern: '빗살무늬', icon: shellIcon(0), cursor: shellIcon(-135) },
+  wave: { name: '동물의 뼈', pattern: '물결무늬', icon: boneIcon(45), cursor: boneIcon(45) },
+  dot: { name: '돌', pattern: '점무늬', icon: stoneIcon(0, 0), cursor: stoneIcon(-6, 8) },
+  line: { name: '나뭇가지', pattern: '선무늬', icon: twigIcon(), cursor: twigIcon() },
+  acorn: { name: '도토리', pattern: '반원무늬', icon: acornIcon(0), cursor: acornIcon(45) }
+};
+
+/* ================================================================
+   6. 장면 관리자
+   ================================================================ */
+const Scenes = {};
+const fadeEl = $('#fade'), captionEl = $('#caption');
+let current = null, busy = false;
+
+async function goScene(n, whileDark) {
+  if (busy) return;
+  busy = true;
+  fadeEl.classList.remove('clear');                    // 어둡게
+  if (current) await sleep(520);
+  runId++;                                             // 이전 장면의 예약 동작을 모두 무효화
+  if (current) { if (current.exit) current.exit(); current.el.classList.remove('on'); }
+  if (whileDark) whileDark();                          // 화면이 가려진 동안 처리할 일(초기화 등)
+  current = Scenes[n]; state.scene = n;
+  current.el.classList.add('on');
+  if (current.enter) current.enter();
+  if (current.caption) {                               // 자막
+    captionEl.textContent = current.caption;
+    captionEl.classList.add('on');
+    await sleep(2700);
+    captionEl.classList.remove('on');
+    await sleep(650);
+  }
+  fadeEl.classList.add('clear');                       // 밝게
+  await sleep(380);
+  busy = false;
+  if (current.start) current.start();
+}
+function resetGame() {
+  state = newState();
+  [5, 6, 7, 8].forEach(n => Scenes[n].enter());        // 숨어 있는 게임 장면의 화면도 처음 상태로
+}
+
+/* 이야기 장면 : 화면 비율에 맞춰 보이는 범위를 정한다(인물과 말풍선은 항상 화면 안) */
+const KEYBOX = { cx: 600, cy: 392, w: 380, h: 556 };
+function fitWorld(svgEl) {
+  const r = svgEl.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const s = Math.min(r.width / KEYBOX.w, r.height / KEYBOX.h), W = r.width / s, H = r.height / s;
+  const x0 = KEYBOX.cx - W / 2, y0 = KEYBOX.cy - H / 2;
+  svgEl.setAttribute('viewBox', `0 0 ${f2(W)} ${f2(H)}`);
+  $('.cam', svgEl).setAttribute('transform', `translate(${f2(-x0)},${f2(-y0)})`);
+  return { x0, y0, W, H };
+}
+const navOf = sc => $('.nav', sc.el);
+const showNext = sc => navOf(sc).classList.add('on');
+const hideNext = sc => navOf(sc).classList.remove('on');
+const FEET = 600;
+
+/* ================================================================
+   7-1. 1장면 : 토기가 없던 시절
+   ================================================================ */
+Scenes[1] = {
+  el: $('#scene1'), caption: '신석기 시대, 빗살무늬 토기가 없었을 때...',
+  build() {
+    const cam = $('#w1 .cam');
+    cam.innerHTML = bgVillage() + '<g class="actors"></g><g class="bubbles"></g>';
+    this.A = createPerson('A', $('.actors', cam));
+    this.B = createPerson('B', $('.actors', cam));
+    this.bl = $('.bubbles', cam);
+  },
+  enter() {
+    fitWorld($('#w1')); hideNext(this);
+    this.A.reset(); this.A.pos(500 - 96, FEET); this.A.look('r');
+    this.B.reset(); this.B.pos(700 + 96, FEET); this.B.look('l');
+    this.bl.textContent = '';
+    this.bA = createBubble(this.bl, { cx: 562, top: 150, lines: ['곡식과 열매를 넣을 곳이', '없어서 너무 힘들어.'], baseX: 478, tipX: 492, tipY: 356 });
+    this.bB = createBubble(this.bl, { cx: 652, top: 262, lines: ['물을 옮기기도 어려워.'], baseX: 700, tipX: 704, tipY: 344 });
+  },
+  async start() {
+    const { A, B } = this;
+    A.walk(1); B.walk(1);                                // 두 사람 등장
+    await tween(950, t => { A.pos(lerp(404, 500, t), FEET); B.pos(lerp(796, 700, t), FEET); }, linear);
+    A.walk(0); B.walk(0);
+    await wait(600);
+    A.exp('sad'); A.gest('shrug'); A.talk(1); this.bA.show();
+    await wait(3300);
+    A.talk(0); A.gest('droop');
+    await wait(450);
+    B.exp('sad'); B.gest('shake'); B.talk(1); this.bB.show();
+    await wait(2900);
+    B.talk(0); B.gest('droop');
+    await wait(500);
+    showNext(this);
+  }
+};
+
+/* ================================================================
+   7-2. 2장면 : 물을 옮기는 문제
+   ================================================================ */
+Scenes[2] = {
+  el: $('#scene2'), caption: '며칠 뒤...',
+  build() {
+    const cam = $('#w2 .cam');
+    cam.innerHTML = bgWell() + `<g class="actors"></g>
+      <g class="drops" transform="translate(622,502)">
+        <path class="drop" d="M0,-6 Q5,2 0,5 Q-5,2 0,-6Z" fill="#9bd8f2" stroke="#3f8fb5" stroke-width="1.4"/>
+        <path class="drop" d="M7,-2 Q11,5 7,8 Q3,5 7,-2Z" fill="#9bd8f2" stroke="#3f8fb5" stroke-width="1.4" style="animation-delay:.25s"/>
+        <path class="drop" d="M-6,2 Q-2,9 -6,12 Q-10,9 -6,2Z" fill="#9bd8f2" stroke="#3f8fb5" stroke-width="1.4" style="animation-delay:.5s"/>
+      </g><g class="bubbles"></g>`;
+    this.A = createPerson('A', $('.actors', cam));
+    this.drops = $('.drops', cam);
+    this.bl = $('.bubbles', cam);
+  },
+  enter() {
+    const win = fitWorld($('#w2')); hideNext(this);
+    this.startX = (win ? win.x0 : 410) - 70;
+    this.A.reset(); this.A.pos(this.startX, FEET); this.A.look('r');
+    this.drops.classList.remove('on');
+    this.bl.textContent = '';
+    this.bub = createBubble(this.bl, { cx: 588, top: 168, lines: ['물을 가져갈 토기가', '없어 너무 불편해.'], baseX: 540, tipX: 532, tipY: 358 });
+  },
+  async start() {
+    const A = this.A, x0 = this.startX, x1 = 528;
+    A.walk(1);
+    await tween(clamp((x1 - x0) / 0.12, 1900, 3200), t => A.pos(lerp(x0, x1, t), FEET), linear);
+    A.walk(0);
+    await wait(350);
+    A.head('down'); A.look('dr');                      // 물을 바라본다
+    await wait(1300);
+    A.gest('scoop'); this.drops.classList.add('on');   // 손으로 떠 보지만 물이 흘러내린다
+    await wait(1900);
+    this.drops.classList.remove('on');
+    A.gest('droop'); A.exp('sad'); A.head(''); A.look('');
+    await wait(700);
+    A.gest('shrug'); A.talk(1); this.bub.show();
+    await wait(3300);
+    A.talk(0); A.gest('droop');
+    await wait(450);
+    showNext(this);
+  }
+};
+
+/* ================================================================
+   7-3. 3장면 : 토기 만들기 결심
+   ================================================================ */
+const CARRY_SLOTS = [[-15, -99], [1, -98], [16, -100], [-7, -112], [9, -113], [1, -126]];
+Scenes[3] = {
+  el: $('#scene3'),
+  build() {
+    const cam = $('#w3 .cam');
+    cam.innerHTML = bgForest() + `<g class="actors"></g><g class="fruits"></g>
+      <g class="dots" fill="#fffaf0" stroke="${LINE}" stroke-width="2.2">
+        <circle class="think-dot" cx="652" cy="372" r="4.5"/><circle class="think-dot" cx="668" cy="352" r="6.5"/><circle class="think-dot" cx="690" cy="328" r="9"/>
+      </g>
+      <g class="idea" transform="translate(544,330)"><g class="idea-in">
+        <circle r="46" fill="url(#f-glow)"/>
+        <g stroke="#ffe27a" stroke-width="3.2" stroke-linecap="round"><path d="M0,-42 L0,-35 M0,35 L0,42 M-42,0 L-35,0 M35,0 L42,0"/></g>
+        <path class="idea-star" d="M0,-28 Q4,-4 28,0 Q4,4 0,28 Q-4,4 -28,0 Q-4,-4 0,-28 Z" fill="#ffe27a" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M0,-12 Q1.6,-1.6 12,0 Q1.6,1.6 0,12 Q-1.6,1.6 -12,0 Q-1.6,-1.6 0,-12 Z" fill="#fffbe0"/>
+        <g fill="#fff3a8" stroke="${LINE}" stroke-width="1.6" stroke-linejoin="round"><path transform="translate(30,-28) scale(.9)" d="${starPath}"/><path transform="translate(-30,24) scale(.7)" d="${starPath}"/></g>
+      </g></g>
+      <g class="bubbles"></g>`;
+    this.B = createPerson('B', $('.actors', cam));
+    this.fl = $('.fruits', cam); this.bl = $('.bubbles', cam);
+    this.dots = $$('.think-dot', cam); this.idea = $('.idea', cam);
+  },
+  enter() {
+    fitWorld($('#w3')); hideNext(this);
+    const B = this.B;
+    B.reset(); B.pos(452, FEET); B.look('dr');
+    this.dots.forEach(d => d.classList.remove('on')); this.idea.classList.remove('on');
+    // 땅에 떨어진 열매들
+    this.fl.textContent = ''; this.picks = [];
+    const mk = (x, y, type) => { const g = svg('g', { transform: `translate(${x},${y})` }, this.fl); g.innerHTML = fruit(type); return { el: g, x, y, type }; };
+    const r = rng(41);
+    for (let i = 0; i < 22; i++) {                     // 주울 수 없을 만큼 많은 열매
+      const x = 120 + r() * 960, y = 628 + r() * 44;
+      mk(f1(x), f1(y), r() < 0.5 ? 'berry' : 'acorn').el.setAttribute('transform', `translate(${f1(x)},${f1(y)}) rotate(${f1(r() * 60 - 30)})`);
+    }
+    [526, 570, 616, 662, 706, 748, 772].forEach((x, i) => this.picks.push(mk(x, i === 6 ? 612 : 606, i % 2 ? 'acorn' : 'berry')));
+    this.bl.textContent = '';
+    this.b1 = createBubble(this.bl, { cx: 600, top: 172, lines: ['열매를 가져갈 방법이', '없어 불편해.'], baseX: 606, tipX: 602, tipY: 346 });
+    this.b2 = createBubble(this.bl, { cx: 600, top: 200, lines: ['내가 토기를 만들어야겠어!'], baseX: 644, tipX: 628, tipY: 350 });
+  },
+  async walkTo(x) {
+    const B = this.B, x0 = B.x;
+    if (Math.abs(x - x0) < 2) return;
+    B.walk(1);
+    await tween(Math.max(260, Math.abs(x - x0) / 0.17), t => B.pos(lerp(x0, x, t), FEET), linear);
+    B.walk(0);
+  },
+  async start() {
+    const B = this.B, fly = (f, tx, ty, ms, arc) => tween(ms, t => {
+      f.el.setAttribute('transform', `translate(${f1(lerp(f.x, tx, t))},${f1(lerp(f.y, ty, t) - Math.sin(t * Math.PI) * arc)})`);
+    });
+    await wait(500);
+    for (let i = 0; i < 6; i++) {                      // 열매를 하나씩 줍는다
+      const f = this.picks[i], slot = CARRY_SLOTS[i];
+      await this.walkTo(f.x - 60);
+      B.gest('pick'); B.look('dr');
+      await wait(270);
+      B.gest('carry');
+      await fly(f, B.x + slot[0], FEET + slot[1], 290, 22);
+      f.el.style.display = 'none';
+      svg('g', { transform: `translate(${slot[0]},${slot[1]})` }, B.carryEl).innerHTML = fruit(f.type);
+      await wait(110);
+    }
+    // 일곱 번째 : 양손이 가득 차서 더는 담을 수 없다
+    const f7 = this.picks[6];
+    await this.walkTo(f7.x - 60);
+    B.gest('pick');
+    await wait(260);
+    B.gest('carry');
+    await fly(f7, B.x + 4, FEET - 140, 300, 14);
+    f7.x = B.x + 4; f7.y = FEET - 140;
+    B.exp('sad');
+    await tween(520, t => {                            // 굴러떨어진다
+      const bounce = t < 0.7 ? (t / 0.7) ** 2 : 1 - Math.sin(((t - 0.7) / 0.3) * Math.PI) * 0.09;
+      f7.el.setAttribute('transform', `translate(${f1(lerp(f7.x, f7.x + 44, t))},${f1(lerp(f7.y, 616, bounce))}) rotate(${f1(t * 300)})`);
+    }, linear);
+    await wait(350);
+    B.look('');
+    await this.walkTo(600);
+    B.gest('carry'); B.head('tilt');
+    await wait(300);
+    B.talk(1); this.b1.show();
+    await wait(3300);
+    B.talk(0);
+    await wait(500);
+    this.b1.hide();
+    // 생각 중…
+    B.exp('think'); B.look('u'); B.head('');
+    for (const d of this.dots) { await wait(380); d.classList.add('on'); }
+    await wait(700);
+    // 좋은 생각!
+    this.dots.forEach(d => d.classList.remove('on'));
+    this.idea.classList.add('on');
+    B.exp('happy'); B.look(''); B.hop(1);
+    await wait(900);
+    B.talk(1); this.b2.show();
+    await wait(1200);
+    B.hop(0);
+    await wait(1700);
+    B.talk(0);
+    await wait(400);
+    showNext(this);
+  }
+};
+
+/* ================================================================
+   7-4. 4장면 : 게임 시작
+   ================================================================ */
+const STAND = standMarkup();
+Scenes[4] = {
+  el: $('#scene4'),
+  build() {
+    const s = $('#svg4');
+    s.innerHTML = `<defs><radialGradient id="g4-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset="1" stop-color="#fffbe6" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="160" cy="180" r="176" fill="url(#g4-halo)"/>${STAND.back}<g class="pf" transform="translate(10,2)"></g>${STAND.front}
+      ${star(30, 70, 1.1, 0)}${star(292, 96, 0.9, 0.5)}${star(44, 262, 0.8, 0.9)}${star(284, 250, 1, 0.3)}`;
+    this.pot = createPot($('.pf', s));
+    this.pot.setBake(1);
+    this.pot.setMarks(exampleMarks());
+    $('#startBtn').addEventListener('click', () => goScene(5, resetGame));
+  }
+};
+
+/* ================================================================
+   7-5. 5장면 : 찰흙 빚기
+   ================================================================ */
+const S5 = {
+  TOTAL: 4200,                                         // 완성까지 문질러야 하는 거리(SVG 단위)
+  STAGES: ['찰흙 덩어리를 주물러요', '가운데를 움푹하게 눌러요', '벽을 점점 높이 올려요', '뾰족한 바닥을 다듬어요'],
+  shown: 0, drawn: -1, down: false, pid: null, last: null, fxAcc: 0, done: false, kneadT: 0
+};
+Scenes[5] = {
+  el: $('#scene5'),
+  build() {
+    const s = $('#svg5');
+    s.innerHTML = `${STAND.back}<g class="pf" transform="translate(10,2)"><g class="wob"></g></g>${STAND.front}
+      <g class="sparks">${star(40, 60, 1.2, 0)}${star(282, 80, 1, 0.4)}${star(30, 220, 0.9, 0.8)}${star(292, 230, 1.1, 0.2)}${star(160, 14, 0.9, 0.6)}</g>
+      <g class="hint"><g class="hint-hand">
+        <circle r="17" fill="rgba(255,255,255,.4)" stroke="#fff" stroke-width="2.6"/>
+        <path transform="translate(2,28)" d="M-6,4 L-6,-22 Q-6,-28 0,-28 Q6,-28 6,-22 L6,-6 Q20,-4 22,4 L22,22 Q20,36 6,36 L-4,36 Q-14,34 -18,22 L-24,8 Q-24,2 -18,2 Q-12,2 -10,10 Z" fill="#f4cba2" stroke="${LINE}" stroke-width="2.4" stroke-linejoin="round"/>
+      </g></g>`;
+    this.svg = s; this.frame = $('.pf', s); this.wob = $('.wob', s);
+    this.pot = createPot(this.wob);
+    this.hint = $('.hint', s); this.sparks = $('.sparks', s);
+    this.status = $('#status5'); this.gauge = $('#gauge5'); this.pct = $('#pct5'); this.next = $('#next5');
+
+    s.addEventListener('pointerdown', e => {
+      if (state.scene !== 5 || S5.done || S5.down) return;
+      e.preventDefault();
+      try { s.setPointerCapture(e.pointerId); } catch (err) {}
+      S5.down = true; S5.pid = e.pointerId; S5.last = toLocal(this.frame, e);
+      this.hint.classList.add('off');
+    });
+    s.addEventListener('pointermove', e => {
+      if (!S5.down || e.pointerId !== S5.pid) return;
+      e.preventDefault();
+      const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      (list.length ? list : [e]).forEach(ev => this.rub(toLocal(this.frame, ev)));
+    });
+    const up = e => { if (e.pointerId === S5.pid) { S5.down = false; S5.pid = null; } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => s.addEventListener(t, up));
+    this.next.addEventListener('click', () => goScene(6));
+  },
+  onClay(p) {
+    const o = this.pot.outline, T = 12;
+    return pointInPoly(o, p.x, p.y) || pointInPoly(o, p.x - T, p.y) || pointInPoly(o, p.x + T, p.y) || pointInPoly(o, p.x, p.y - T) || pointInPoly(o, p.x, p.y + T);
+  },
+  /* 실제로 문지른 거리만큼만 진행도가 오른다 */
+  rub(p) {
+    const d = Math.hypot(p.x - S5.last.x, p.y - S5.last.y);
+    if (d < 0.4) return;
+    if (!S5.done && (this.onClay(p) || this.onClay(S5.last))) {
+      state.shape = clamp(state.shape + Math.min(d, 60) / S5.TOTAL, 0, 1);
+      S5.kneadT = performance.now();
+      S5.fxAcc += d;
+      if (S5.fxAcc > 24) {
+        S5.fxAcc = 0;
+        const fx = svg('ellipse', { class: 'press', cx: f1(p.x), cy: f1(p.y), rx: 15, ry: 10, fill: '#3a1e0c' }, this.pot.fx);
+        fx.addEventListener('animationend', () => fx.remove());
+      }
+    }
+    S5.last = p;
+  },
+  enter() {
+    Object.assign(S5, { shown: state.shape, drawn: -1, down: false, pid: null, done: false, fxAcc: 0, kneadT: 0 });
+    this.pot.setBake(0); this.pot.setShape(state.shape); this.pot.fx.textContent = '';
+    this.hint.classList.remove('off'); this.sparks.classList.remove('on');
+    this.next.disabled = true; this.next.classList.remove('ready');
+    this.status.textContent = S5.STAGES[0];
+    this.gauge.style.width = '0%'; this.pct.textContent = '0%';
+  },
+  tick(dt, now) {
+    S5.shown += (state.shape - S5.shown) * (1 - Math.exp(-dt * 9));
+    if (state.shape >= 1 && 1 - S5.shown < 0.003) S5.shown = 1;
+    if (Math.abs(S5.shown - S5.drawn) > 0.0004) { this.pot.setShape(S5.shown); S5.drawn = S5.shown; }
+    const pct = S5.shown >= 1 ? 100 : Math.min(99, Math.floor(S5.shown * 100));
+    this.gauge.style.width = (S5.shown * 100).toFixed(1) + '%';
+    this.pct.textContent = pct + '%';
+    this.wob.classList.toggle('knead', now - S5.kneadT < 140);
+    if (S5.shown >= 1) {
+      if (!S5.done) {
+        S5.done = true; S5.down = false;
+        this.status.textContent = '토기 모양 완성!'; retrigger(this.status, 'flash');
+        this.next.disabled = false; this.next.classList.add('ready');
+        this.sparks.classList.add('on');
+      }
+    } else {
+      const st = S5.STAGES[Math.min(3, Math.floor(S5.shown * 4))];
+      if (this.status.textContent !== st) this.status.textContent = st;
+    }
+  }
+};
+
+/* ================================================================
+   7-6. 6장면 : 무늬 새기기
+   ================================================================ */
+const S6 = { tool: null, drawing: false, pid: null, any: false };
+/* 드래그 경로를 따라 무늬를 찍어 나가는 엔진 */
+const E = { on: false, last: null, acc: 0, dir: null, n: null, phase: 0, pen: false, chunks: [], op: 0 };
+const STEP = { comb: 4.6, wave: 2.2, dot: 8.5, line: 2, acorn: 14 };
+let opSeq = 0;                                         // 드래그 한 번 = 작업 한 개
+
+Scenes[6] = {
+  el: $('#scene6'),
+  build() {
+    const s = $('#svg6');
+    s.innerHTML = `${STAND.back}<g class="pf" transform="translate(10,2)"></g>${STAND.front}`;
+    this.svg = s; this.frame = $('.pf', s);
+    this.pot = createPot(this.frame);
+    this.status = $('#status6'); this.tools = $('#tools6'); this.next = $('#next6'); this.ghost = $('#ghost');
+    this.btns = $$('.tool', this.tools);
+    this.btns.forEach(b => { $('.ti', b).outerHTML = TOOLS[b.dataset.tool].icon; });
+
+    /* (가) 토기 위를 직접 문지르기 */
+    s.addEventListener('pointerdown', e => {
+      if (state.scene !== 6 || S6.drawing) return;
+      e.preventDefault();
+      if (!S6.tool) { this.askTool(); return; }
+      try { s.setPointerCapture(e.pointerId); } catch (err) {}
+      S6.drawing = true; S6.pid = e.pointerId;
+      this.begin(e); this.moveGhost(e);
+    });
+    s.addEventListener('pointermove', e => {
+      if (S6.drawing && e.pointerId === S6.pid) { e.preventDefault(); this.drag(e); }
+      else if (!S6.drawing && S6.tool && e.pointerType === 'mouse') this.moveGhost(e);   // PC : 도구가 마우스를 따라다님
+    });
+    s.addEventListener('pointerleave', () => { if (!S6.drawing) this.hideGhost(); });
+    const up = e => { if (S6.drawing && e.pointerId === S6.pid) this.finish(e.pointerType !== 'mouse'); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => s.addEventListener(t, up));
+
+    /* (나) 도구를 탭해서 고르기 / 도구를 끌어다 토기에 대기 */
+    this.btns.forEach(b => {
+      let sx = 0, sy = 0, moved = false, pid = null;
+      b.addEventListener('pointerdown', e => {
+        if (state.scene !== 6 || S6.drawing || pid !== null) return;
+        e.preventDefault();
+        this.select(b.dataset.tool);                     // 탭만 해도 선택된다
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+        pid = e.pointerId; moved = false; sx = e.clientX; sy = e.clientY;
+      });
+      b.addEventListener('pointermove', e => {
+        if (e.pointerId !== pid) return;
+        e.preventDefault();
+        if (!moved && !S6.drawing && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { moved = true; S6.drawing = true; this.begin(e); }
+        if (moved) this.drag(e);                         // 끌어서 토기에 대면 그대로 새겨진다
+      });
+      const end = e => {
+        if (e.pointerId !== pid) return;
+        pid = null;
+        if (moved) { moved = false; this.finish(true); }
+      };
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, end));
+      b.addEventListener('click', e => e.preventDefault());
+    });
+
+    /* 가장 마지막 작업(드래그 한 번) 하나만 지우고 남은 무늬를 다시 그린다 */
+    $('#clear6').addEventListener('click', () => {
+      if (state.scene !== 6 || S6.drawing || !state.marks.length) return;   // 지울 무늬가 없으면 아무 일도 없음
+      const last = state.marks[state.marks.length - 1].op;
+      state.marks = state.marks.filter(m => m.op !== last);
+      this.pot.setMarks(state.marks);
+      S6.any = state.marks.some(m => m.d);
+      this.next.disabled = !S6.any; this.next.classList.toggle('ready', S6.any);
+      this.setStatus(S6.any ? '마지막 무늬를 지웠어요.' : (S6.tool ? '무늬를 모두 지웠어요. 다시 새겨 보세요!' : '아래에서 도구를 먼저 골라 주세요.'));
+    });
+    this.next.addEventListener('click', () => { if (!this.next.disabled) goScene(7); });
+  },
+  setStatus(t) { this.status.textContent = t; },
+  askTool() {
+    this.setStatus('아래에서 도구를 먼저 골라 주세요!');
+    retrigger(this.status, 'flash'); retrigger(this.tools, 'nudge');
+  },
+  select(tool) {
+    S6.tool = tool;
+    this.btns.forEach(b => b.classList.toggle('sel', b.dataset.tool === tool));
+    this.tools.classList.remove('wait');
+    this.ghost.innerHTML = TOOLS[tool].cursor;
+    this.setStatus(`${TOOLS[tool].name} 선택! 토기 위를 문질러 보세요.`);
+  },
+  moveGhost(e) {
+    this.ghost.style.display = 'block';
+    this.ghost.style.transform = `translate(${Math.round(e.clientX - 11)}px,${Math.round(e.clientY - 53)}px)`;
+  },
+  hideGhost() { this.ghost.style.display = 'none'; },
+
+  begin(e) {
+    Object.assign(E, { on: true, last: toLocal(this.frame, e), acc: 0, dir: null, pen: false, chunks: [], op: ++opSeq });
+  },
+  drag(e) {
+    this.moveGhost(e);
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (list.length ? list : [e]).forEach(ev => this.trace(toLocal(this.frame, ev)));
+    E.chunks.forEach(c => { if (c && c.dirty) { c.h.update(); c.dirty = false; } });
+    if (S6.any && this.next.disabled) { this.next.disabled = false; this.next.classList.add('ready'); }
+  },
+  finish(hide) {
+    S6.drawing = false; S6.pid = null; E.on = false; E.chunks = [];
+    if (hide) this.hideGhost();
+  },
+  /* 지난 점 → 새 점 사이를 일정 간격으로 나누어 무늬를 찍는다 */
+  trace(p) {
+    if (!E.on) return;
+    const dx = p.x - E.last.x, dy = p.y - E.last.y, dist = Math.hypot(dx, dy);
+    if (dist < 0.5) return;
+    const ux = dx / dist, uy = dy / dist;
+    if (!E.dir || E.dir[0] * ux + E.dir[1] * uy < 0) E.dir = [ux, uy];      // 방향이 뒤집히면 바로 따라감
+    else {
+      const bx = lerp(E.dir[0], ux, 0.45), by = lerp(E.dir[1], uy, 0.45), bl = Math.hypot(bx, by) || 1;
+      E.dir = [bx / bl, by / bl];
+    }
+    const step = STEP[S6.tool];
+    let t = step - E.acc, lastT = -1;
+    while (t <= dist) { this.stamp(E.last.x + ux * t, E.last.y + uy * t, step); lastT = t; t += step; }
+    E.acc = lastT < 0 ? E.acc + dist : dist - lastT;
+    E.last = p;
+  },
+  chunk(k, tool) {
+    let c = E.chunks[k];
+    if (!c || c.mark.d.length > 1600) {
+      const mark = { tool, d: c && E.pen && c.lastPt ? 'M' + c.lastPt : '', op: E.op };   // 이어 그릴 때 끊기지 않도록
+      state.marks.push(mark);
+      c = E.chunks[k] = { mark, h: this.pot.addMark(mark), dirty: false, lastPt: c ? c.lastPt : null };
+    }
+    return c;
+  },
+  stamp(x, y, step) {
+    if (!insideBody(x, y)) { E.pen = false; return; }    // 토기 몸통 밖에는 새기지 않는다
+    if (S6.tool === 'comb') {
+      /* 빗살무늬 : 짧고 나란한 빗금을 경로를 따라 촘촘히 */
+      const ang = Math.atan2(E.dir[1], E.dir[0]) + 1.1 + (Math.random() - 0.5) * 0.12;
+      const hl = 7.2 + Math.random() * 1.6, c = Math.cos(ang) * hl, s = Math.sin(ang) * hl;
+      const ch = this.chunk(0, 'comb');
+      ch.mark.d += `M${f1(x - c)},${f1(y - s)}L${f1(x + c)},${f1(y + s)}`; ch.dirty = true;
+    } else if (S6.tool === 'dot') {
+      /* 점무늬 : 돌 끝으로 꾹꾹 눌러 생긴 둥근 자국 */
+      const ch = this.chunk(0, 'dot'), jx = (Math.random() - 0.5) * 1.2, jy = (Math.random() - 0.5) * 1.2;
+      ch.mark.d += `M${f1(x + jx)},${f1(y + jy)}l.01,0`; ch.dirty = true;
+    } else if (S6.tool === 'line') {
+      /* 선무늬 : 나뭇가지로 그은 가늘고 곧은 선 */
+      const pt = `${f1(x)},${f1(y)}`, ch = this.chunk(0, 'line');
+      ch.mark.d += (E.pen && ch.mark.d ? 'L' : 'M') + pt; ch.lastPt = pt; ch.dirty = true;
+      E.pen = true;
+    } else if (S6.tool === 'acorn') {
+      /* 반원무늬 : 도토리의 둥근 아랫부분을 눌러 찍은 자국 */
+      const ux = E.dir[0], uy = E.dir[1], ch = this.chunk(0, 'acorn');
+      [6.6, 3.2].forEach(rr => {
+        ch.mark.d += `M${f1(x - ux * rr)},${f1(y - uy * rr)}A${rr},${rr} 0 0 1 ${f1(x + ux * rr)},${f1(y + uy * rr)}`;
+      });
+      ch.dirty = true;
+    } else {
+      /* 물결무늬 : 경로를 따라 출렁이는 두 줄의 곡선 */
+      E.phase += step;
+      let nx = -E.dir[1], ny = E.dir[0];
+      if (E.n) {
+        if (nx * E.n[0] + ny * E.n[1] < 0) { nx = -nx; ny = -ny; }
+        nx = lerp(E.n[0], nx, 0.35); ny = lerp(E.n[1], ny, 0.35);
+        const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      }
+      E.n = [nx, ny];
+      const off = 5.2 * Math.sin(E.phase * 2 * Math.PI / 26);
+      for (let k = 0; k < 2; k++) {
+        const b = (k ? 4.6 : -4.6) + off, pt = `${f1(x + nx * b)},${f1(y + ny * b)}`;
+        const ch = this.chunk(k, 'wave');
+        ch.mark.d += (E.pen && ch.mark.d ? 'L' : 'M') + pt; ch.lastPt = pt; ch.dirty = true;
+      }
+      E.pen = true;
+    }
+    S6.any = true;
+  },
+  enter() {
+    Object.assign(S6, { tool: null, drawing: false, pid: null, any: state.marks.length > 0 });
+    E.on = false; E.chunks = []; E.n = null; E.phase = 0;
+    this.pot.setShape(1); this.pot.setBake(0); this.pot.setMarks(state.marks);
+    this.btns.forEach(b => b.classList.remove('sel'));
+    this.tools.classList.add('wait');
+    this.next.disabled = !S6.any; this.next.classList.toggle('ready', S6.any);
+    this.setStatus('아래에서 도구를 먼저 골라 주세요.');
+    this.hideGhost();
+  },
+  exit() { this.hideGhost(); S6.drawing = false; E.on = false; }
+};
+
+/* ================================================================
+   7-7. 7장면 : 토기 굽기
+   ================================================================ */
+const S7 = {
+  T0: 20, T1: 600,
+  RANGE: 40,          // 부채가 위아래로 움직일 수 있는 범위(±)
+  HYST: 4,            // 이만큼 되돌아가야 방향 전환으로 인정
+  MIN: 16,            // 이보다 짧은 움직임은 부채질로 치지 않음
+  CAP: 56,            // 한 번(편도)에 인정되는 최대 이동 거리
+  STEP: 20,           // 부채질 1회(위 또는 아래로 한 번)당 오르는 온도(℃)
+  COOL_DELAY: 1000,   // 부채질이 멈춘 뒤 식기 시작할 때까지(ms)
+  COOL_RATE: 4,       // 식는 속도(℃/초)
+  lastFan: 0,
+  shown: 20, fanY: 0, fanTilt: 0, down: false, pid: null, grabY: 0, grabFan: 0,
+  dir: 0, startY: 0, extreme: 0, credited: 0, blew: false, flare: 0, done: false, strokes: 0, sparkT: 0
+};
+Scenes[7] = {
+  el: $('#scene7'),
+  build() {
+    const s = $('#svg7');
+    s.innerHTML = kilnMarkup();
+    this.svg = s;
+    const q = id => $('#' + id, s);
+    this.fan = q('k-fan'); this.fb = q('k-fb'); this.ff = q('k-ff'); this.inside = q('k-inside');
+    this.glow = q('k-glow'); this.outGlow = q('k-outglow'); this.kin = q('k-in'); this.smoke = q('k-smoke');
+    this.potGlow = q('k-potglow'); this.wind = q('k-wind'); this.sparksEl = q('k-sparks'); this.hint = q('k-hint');
+    this.pot = createPot(q('k-pot'));
+    this.num = $('#tempNum'); this.gauge = $('#gauge7'); this.status = $('#status7');
+
+    const hit = $('.fan-hit', s);
+    hit.addEventListener('pointerdown', e => {
+      if (state.scene !== 7 || S7.done || S7.down) return;
+      e.preventDefault();
+      try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+      Object.assign(S7, { down: true, pid: e.pointerId, grabY: toLocal(s, e).y, grabFan: S7.fanY, dir: 0, startY: S7.fanY, extreme: S7.fanY, credited: 0, blew: false });
+      this.hint.classList.add('off');
+    });
+    hit.addEventListener('pointermove', e => {
+      if (!S7.down || e.pointerId !== S7.pid) return;
+      e.preventDefault();
+      const py = toLocal(s, e).y;
+      let y = S7.grabFan + py - S7.grabY;
+      if (Math.abs(y) > S7.RANGE) {                    // 범위 끝에 닿으면 그 자리에서 바로 되돌아올 수 있게 기준점을 옮긴다
+        const lim = Math.sign(y) * S7.RANGE;
+        S7.grabY += y - lim; y = lim;
+      }
+      this.fanTo(y);
+    });
+    const up = e => { if (e.pointerId === S7.pid) { S7.down = false; S7.pid = null; } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => hit.addEventListener(t, up));
+  },
+  /* 부채의 위아래 왕복을 읽어 온도를 올린다. 누르고만 있거나 한 번 누르는 것으로는 오르지 않는다. */
+  fanTo(y) {
+    const prev = S7.fanY; S7.fanY = y;
+    S7.fanTilt = clamp(S7.fanTilt + (y - prev) * 0.9, -16, 16);
+    if (S7.done) return;
+    if (S7.dir === 0) {
+      if (Math.abs(y - S7.startY) < S7.HYST) return;
+      S7.dir = Math.sign(y - S7.startY); S7.extreme = y;
+    }
+    if ((y - S7.extreme) * S7.dir > 0) S7.extreme = y;
+    else if ((S7.extreme - y) * S7.dir > S7.HYST) {       // 방향이 바뀜 → 편도 한 번 끝
+      if (Math.abs(S7.extreme - S7.startY) >= S7.MIN) S7.strokes++;
+      S7.startY = S7.extreme; S7.dir = -S7.dir; S7.extreme = y; S7.credited = 0; S7.blew = false;
+    }
+    const travel = Math.abs(S7.extreme - S7.startY);
+    if (travel >= S7.MIN) {
+      if (!S7.blew) {                                    // 편도 한 번 = 부채질 1회 → +20℃
+        S7.blew = true; S7.credited = 1;
+        state.temp = Math.min(S7.T1, state.temp + S7.STEP);
+        S7.lastFan = performance.now();
+        this.blow();
+      }
+    }
+  },
+  blow() {
+    S7.flare = 1;
+    const top = 420 + S7.fanY - 74;
+    for (let i = 0; i < 4; i++) {
+      const k = i - 1.5, x0 = 180 + k * 40 + (Math.random() * 14 - 7), x1 = 180 + k * 26, y1 = 250 - Math.random() * 50;
+      const d = `M${f1(x0)},${f1(top)} C${f1(x0 + k * 20)},${f1(top - 34)} ${f1(x1 - k * 34)},${f1(y1 + 44)} ${f1(x1)},${f1(y1)}`;
+      ['wind-b', 'wind-f'].forEach(c => {
+        const p = svg('path', { d, class: 'wind ' + c, pathLength: 100 }, this.wind);
+        p.style.animationDelay = (i * 45) + 'ms';
+        p.addEventListener('animationend', () => p.remove());
+      });
+    }
+  },
+  render(h) {
+    const k = 1 + S7.flare * 0.16;
+    this.fb.setAttribute('transform', `translate(180,254) scale(${f2((0.34 + 0.8 * h) * k)})`);
+    this.ff.setAttribute('transform', `translate(180,260) scale(${f2((0.45 + 0.72 * h) * k)})`);
+    const st = this.inside.style;
+    st.setProperty('--fo', mix('#cf7e2c', '#f2331a', h));
+    st.setProperty('--fm', mix('#e9a23a', '#ff8a1e', h));
+    st.setProperty('--fc', mix('#f6cf6b', '#fff6c0', h));
+    this.glow.setAttribute('opacity', f2(0.12 + 0.8 * h));
+    this.outGlow.setAttribute('opacity', f2(0.55 * h));
+    this.potGlow.setAttribute('opacity', f2(0.16 * h));
+    this.kin.setAttribute('fill', mix('#2a160c', '#74230a', h));
+    this.smoke.setAttribute('opacity', f2(0.3 + 0.6 * h));
+    this.pot.setBake(h);
+    this.num.textContent = Math.round(S7.shown) + '℃';
+    this.num.style.color = mix('#6b4a2b', '#cf2f14', h);
+    this.gauge.style.width = (h * 100).toFixed(1) + '%';
+  },
+  enter() {
+    Object.assign(S7, { shown: state.temp, fanY: 0, fanTilt: 0, down: false, pid: null, dir: 0, flare: 0, done: false, strokes: 0, sparkT: 0, lastFan: performance.now() });
+    this.pot.setShape(1); this.pot.bake = -1; this.pot.setMarks(state.marks);
+    this.wind.textContent = ''; this.sparksEl.textContent = '';
+    this.hint.classList.remove('off');
+    this.status.textContent = '부채를 누른 채 위아래로 흔들어요.';
+    this.fan.setAttribute('transform', 'translate(0,0)');
+    this.render(0);
+  },
+  tick(dt, now) {
+    // 부채질이 약 1초 멈추면 초당 4℃씩 식는다(시작 온도 아래로는 내려가지 않고, 600℃ 도달 후에는 멈춘다)
+    if (!S7.done && state.temp < S7.T1 && now - S7.lastFan > S7.COOL_DELAY)
+      state.temp = Math.max(S7.T0, state.temp - S7.COOL_RATE * dt);
+    S7.shown += (state.temp - S7.shown) * (1 - Math.exp(-dt * 6));
+    if (state.temp >= S7.T1 && S7.T1 - S7.shown < 0.6) S7.shown = S7.T1;
+    S7.flare *= Math.exp(-dt * 5);
+    S7.fanTilt *= Math.exp(-dt * 9);
+    if (!S7.down) S7.fanY *= Math.exp(-dt * 7);                     // 손을 떼면 제자리로
+    this.fan.setAttribute('transform', `translate(0,${f1(S7.fanY / 1.18)}) rotate(${f1(S7.fanTilt)} 0 60)`);
+    const h = (S7.shown - S7.T0) / (S7.T1 - S7.T0);
+    this.render(h);
+    if (h > 0.25 && now - S7.sparkT > 420 - 300 * h) {             // 뜨거워질수록 불티가 튄다
+      S7.sparkT = now;
+      const sp = svg('circle', { class: 'spark', cx: f1(110 + Math.random() * 140), cy: f1(236 - Math.random() * 30), r: f1(1.6 + Math.random() * 1.6), fill: '#ffd98a' }, this.sparksEl);
+      sp.style.setProperty('--sx', (Math.random() * 40 - 20).toFixed(0) + 'px');
+      sp.addEventListener('animationend', () => sp.remove());
+    }
+    if (!S7.done) {
+      if (S7.shown >= S7.T1) {
+        S7.done = true; S7.down = false;
+        this.status.textContent = '600℃ 달성! 토기가 완성되었어요!'; retrigger(this.status, 'flash');
+        this.hint.classList.add('off');
+        wait(2600).then(() => goScene(8));
+      } else if (state.temp > 320 && this.status.dataset.s !== '2') { this.status.dataset.s = '2'; this.status.textContent = '불이 세졌어요! 조금만 더!'; }
+      else if (state.temp > 60 && state.temp <= 320 && this.status.dataset.s !== '1') { this.status.dataset.s = '1'; this.status.textContent = '바람이 들어가요! 계속 부채질해요!'; }
+    }
+  },
+  exit() { this.status.dataset.s = ''; }
+};
+
+/* ================================================================
+   7-8. 8장면 : 완성
+   ================================================================ */
+Scenes[8] = {
+  el: $('#scene8'),
+  build() {
+    const s = $('#svg8');
+    let rays = '';
+    for (let i = 0; i < 12; i++) rays += `<path d="M0,0 L-15,-230 L15,-230 Z" transform="rotate(${i * 30})" fill="#fff4c2" opacity="${i % 2 ? 0.5 : 0.28}"/>`;
+    s.innerHTML = `<defs><radialGradient id="g8-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".6" stop-color="#fff3c0" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g8-mask" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <mask id="g8-m"><circle cx="160" cy="180" r="200" fill="url(#g8-mask)"/></mask></defs>
+      <g mask="url(#g8-m)"><g transform="translate(160,180)"><g class="rays-in">${rays}</g></g></g>
+      <circle cx="160" cy="180" r="150" fill="url(#g8-halo)"/>
+      <g class="pop">${STAND.back}<g class="pf" transform="translate(10,2)"></g>${STAND.front}</g>
+      ${star(34, 64, 1.5, 0)}${star(288, 84, 1.2, 0.35)}${star(22, 200, 1, 0.7)}${star(300, 214, 1.4, 0.15)}${star(70, 22, 0.9, 0.9)}${star(246, 26, 1, 0.55)}${star(52, 300, 0.9, 1.1)}${star(276, 304, 1.1, 0.45)}`;
+    this.pop = $('.pop', s);
+    this.pot = createPot($('.pf', s));
+    this.confetti = $('#confetti');
+    $('#restartBtn').addEventListener('click', () => goScene(1, resetGame));   // 모든 진행 상태 초기화
+  },
+  enter() {
+    this.pot.setShape(1); this.pot.setBake(1); this.pot.setMarks(state.marks);
+    this.pop.classList.remove('go');
+    this.confetti.textContent = '';
+  },
+  start() {
+    retrigger(this.pop, 'go');
+    const cols = ['#d9a24a', '#bd5e30', '#5d7a3a', '#f6e3b6', '#8a3d1c', '#e8c860'];
+    for (let i = 0; i < 34; i++) {
+      const c = document.createElement('i'), w = 7 + Math.random() * 7;
+      c.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w * 1.5).toFixed(0)}px;background:${cols[i % cols.length]};animation-duration:${(2.6 + Math.random() * 2.4).toFixed(2)}s;animation-delay:${(Math.random() * 1.6).toFixed(2)}s;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;--rot:${(360 + Math.random() * 720).toFixed(0)}deg`;
+      this.confetti.appendChild(c);
+    }
+  },
+  exit() { this.confetti.textContent = ''; }
+};
+
+/* ================================================================
+   8. 시작
+   ================================================================ */
+Object.values(Scenes).forEach(sc => sc.build && sc.build());
+$$('[data-next]').forEach(b => b.addEventListener('click', () => goScene(+b.dataset.next)));
+
+/* 조작 영역에서 화면이 움직이거나 메뉴가 뜨지 않도록 */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('dragstart', e => e.preventDefault());
+$$('.work, .tool').forEach(el => el.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+let resizeT = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => { if (current && state.scene <= 3) fitWorld($('.world', current.el)); }, 60);
+});
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  if (current && current.tick) current.tick(dt, now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+goScene(1);
+})();
+</script>
+
+</body></html>

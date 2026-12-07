@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>금가초 역사 게임</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:radial-gradient(ellipse at top,#2b2140 0%,#15111f 70%);
+    color:#f5ecd9;
+    padding:clamp(24px,5vw,56px) 20px 40px;
+  }
+  header{text-align:center;margin-bottom:clamp(24px,5vw,44px)}
+  .eyebrow{font-size:14px;letter-spacing:.2em;color:#d9b36c;margin-bottom:10px}
+  h1{font-size:clamp(28px,6vw,46px);font-weight:800;letter-spacing:-.02em}
+  header p{margin-top:10px;color:#c9bda6;font-size:clamp(15px,2.4vw,18px)}
+  main{
+    max-width:1040px;margin:0 auto;
+    display:grid;gap:20px;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  }
+  a.card{
+    display:flex;flex-direction:column;gap:12px;
+    text-decoration:none;color:inherit;
+    background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+    border:1px solid rgba(217,179,108,.35);
+    border-radius:20px;padding:26px 24px 22px;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:#d9b36c;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.05));outline:none}
+  a.card:active{transform:translateY(0)}
+  .icon{font-size:52px;line-height:1}
+  .era{align-self:flex-start;font-size:13px;font-weight:700;color:#15111f;background:#d9b36c;border-radius:999px;padding:4px 12px}
+  .card h2{font-size:22px;font-weight:800}
+  .card p{color:#c9bda6;font-size:15px;line-height:1.55;flex:1}
+  .go{font-weight:700;color:#f0cf8a;font-size:16px}
+  footer{text-align:center;margin-top:40px;color:#8f846f;font-size:13px}
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">금가초등학교</div>
+    <h1>역사 게임 놀이터</h1>
+    <p>게임을 골라 우리 역사 속으로 떠나 보세요!</p>
+  </header>
+  <main>
+    <a class="card" href="./bitsalmunui/">
+      <div class="icon">🏺</div>
+      <span class="era">신석기 시대</span>
+      <h2>빗살무늬 토기 만들기</h2>
+      <p>흙을 빚고, 무늬를 새기고, 불에 구워 나만의 신석기 토기를 완성해요.</p>
+      <span class="go">시작하기 →</span>
+    </a>
+    <a class="card" href="./cheomseongdae/">
+      <div class="icon">✨</div>
+      <span class="era">신라</span>
+      <h2>첨성대에서 별따기</h2>
+      <p>신라의 천문대 첨성대에서 1분 동안 별을 최대한 많이 모아 보아요.</p>
+      <span class="go">시작하기 →</span>
+    </a>
+    <a class="card" href="./ganghwado/">
+      <div class="icon">🛡️</div>
+      <span class="era">고려</span>
+      <h2>몽골의 침입을 막아라!</h2>
+      <p>몽골군이 쳐들어왔다! 선택하고 싸우며 고려의 배로 강화도까지 가요.</p>
+      <span class="go">시작하기 →</span>
+    </a>
+  </main>
+  <footer>금가초등학교 역사 수업용 게임</footer>
+</body>
+</html>

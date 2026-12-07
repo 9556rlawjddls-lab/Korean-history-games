@@ -1,0 +1,1526 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>몽골의 침입을 막아라!</title>
+<style>
+/* 레이아웃: 화면 전체를 쓰는 한 장면짜리 무대. 배경 그림은 아래쪽에 붙이고, 글과 버튼은 그 위 하늘 쪽에 놓는다. */
+:root{
+  --ink:#3a2618;          /* 먹선 */
+  --paper:#fbf1d8;        /* 한지 */
+  --paper-edge:#ecd9a8;
+  --red:#d5402f;          /* 단청 붉은색 */
+  --red-deep:#9c2a1f;
+  --blue:#2f5f9e;         /* 고려군 갑옷 */
+  --jade:#2a8a7c;         /* 청자색 */
+  --gold:#f4c542;
+  --night:#1c1426;
+  --g-red:#e5483a; --g-yellow:#ffd23f; --g-green:#4fbf5b; --g-pink:#ff8fc0;
+  --font:"Jua","BM JUA_OTF","NanumSquareRound","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;
+  --fs:clamp(14px, min(4.2vw, 3.4vh), 24px);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night);overscroll-behavior:none}
+#game{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;font-family:var(--font);font-size:var(--fs);font-weight:800;line-height:1.35;color:var(--ink);background:var(--night);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;word-break:keep-all}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+svg symbol{overflow:visible}
+
+/* ---------- 화면 공통 ---------- */
+.screen{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+.screen.on{opacity:1;visibility:visible;pointer-events:auto;z-index:1;transition:opacity .28s ease}
+.bg{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
+.scene{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:clamp(64vh, 100%, 133.4vh);aspect-ratio:4/3;height:auto;overflow:visible;display:block}
+.ui{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;gap:.9em;
+  padding:max(1.1em, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(1em, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+
+.panel{max-width:34em;background:var(--paper);border:.2em solid var(--ink);border-radius:1em;box-shadow:0 .3em 0 rgba(58,38,24,.4),inset 0 0 0 .28em var(--paper-edge);padding:.8em 1.3em;text-align:center;font-size:1.15em;text-wrap:balance}
+.panel.notice{font-size:1.3em;background:#fff8e6;animation:pop .32s cubic-bezier(.2,1.4,.4,1) both}
+.panel.notice.bad{background:#ffe1d6}
+.panel.notice.good{background:#e3f6dc}
+
+.btn{font:inherit;font-weight:900;font-size:1.15em;color:#fff;background:var(--blue);border:.18em solid var(--ink);border-radius:.9em;padding:.65em 1.3em;min-height:56px;box-shadow:0 .32em 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s,filter .15s;text-shadow:0 .08em 0 rgba(0,0,0,.35)}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:translateY(.24em);box-shadow:0 .08em 0 var(--ink)}
+.btn:focus-visible{outline:.22em solid #fff;outline-offset:.14em}
+.btn:disabled{filter:grayscale(.75) brightness(.9);cursor:default;transform:none;box-shadow:0 .32em 0 var(--ink)}
+.btn.jade{background:var(--jade)}
+.btn.red{background:var(--red)}
+.btn.gold{background:var(--gold);color:var(--ink);text-shadow:none}
+
+.outline{color:#fff6dc;text-shadow:0.075em 0.000em 0 var(--ink),0.069em 0.029em 0 var(--ink),0.053em 0.053em 0 var(--ink),0.029em 0.069em 0 var(--ink),0.000em 0.075em 0 var(--ink),-0.029em 0.069em 0 var(--ink),-0.053em 0.053em 0 var(--ink),-0.069em 0.029em 0 var(--ink),-0.075em 0.000em 0 var(--ink),-0.069em -0.029em 0 var(--ink),-0.053em -0.053em 0 var(--ink),-0.029em -0.069em 0 var(--ink),-0.000em -0.075em 0 var(--ink),0.029em -0.069em 0 var(--ink),0.053em -0.053em 0 var(--ink),0.069em -0.029em 0 var(--ink),-.05em .17em 0 var(--ink),0 .18em 0 var(--ink),.05em .17em 0 var(--ink)}
+
+/* ---------- 시작 화면 ---------- */
+#scr-start .ui{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;gap:0}
+.title{align-self:end;margin:0 0 .45em;font-size:clamp(2em, min(10.5vw, 10vh), 4.2em);font-weight:900;line-height:1.14;text-align:center;text-wrap:balance;letter-spacing:.01em}
+.title b{color:#ffd95c;font-weight:900}
+.btn.start{font-size:1.7em;letter-spacing:.12em;padding:.5em 1.5em;background:var(--red);animation:pulse 1.5s ease-in-out infinite}
+
+/* ---------- 선택 화면 ---------- */
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em;width:100%;max-width:34em}
+.choices .btn{flex:1 1 11em;max-width:100%}
+
+/* ---------- 활쏘기 화면 ---------- */
+.arch{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.arch-left{position:relative;min-width:0}
+.arch-svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%, 78.2vh);aspect-ratio:340/400;height:auto;overflow:visible;display:block}
+.arch-msg{position:absolute;z-index:2;top:max(.8em, env(safe-area-inset-top, 0px));left:max(16px, env(safe-area-inset-left, 0px));right:.8em;margin:0 auto;font-size:1.12em;padding:.6em .8em;animation:pop .28s cubic-bezier(.2,1.4,.4,1) both}
+.arch-msg.red{background:#ffd9d1}
+.arch-msg.yellow{background:#fff1b3}
+.arch-msg.green{background:#dff5d6}
+.arch-msg.pink{background:#ffe0ee}
+.arch-right{position:relative;z-index:1;width:clamp(9.6em, 30vw, 14em);display:flex;flex-direction:column;align-items:center;gap:.7em;
+  padding:max(.7em, env(safe-area-inset-top, 0px)) max(.6em, env(safe-area-inset-right, 0px)) max(.8em, env(safe-area-inset-bottom, 0px)) .6em;
+  background:rgba(251,241,216,.93);border-left:.22em solid var(--ink);box-shadow:inset .3em 0 0 var(--paper-edge)}
+.hud{width:100%;display:flex;flex-direction:column;gap:.25em;font-size:.86em;white-space:nowrap}
+.hud-row{display:flex;align-items:center;justify-content:center;gap:.3em}
+.hearts{display:inline-flex;gap:.12em}
+.heart{width:1.45em;height:1.45em;display:block}
+.heart path{fill:var(--g-red);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.heart.lost path{fill:#d9cdb4;stroke:#a89a80}
+#mongol-count{font-size:1.25em;color:var(--red-deep);font-variant-numeric:tabular-nums}
+.gauge-wrap{position:relative;flex:1 1 0;min-height:0;max-height:720px;width:clamp(44px, 3.2em, 68px);margin:5px 30px 5px 0}
+.gauge{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;box-shadow:0 0 0 4px var(--ink),4px 6px 0 4px rgba(58,38,24,.28)}
+.seg{flex:none;width:100%;display:flex;align-items:center;justify-content:center;font-size:.72em;font-weight:900;line-height:1;color:var(--ink)}
+.seg + .seg{box-shadow:inset 0 2px 0 rgba(58,38,24,.55)}
+.seg-red{background:var(--g-red);color:#fff}
+.seg-yellow{background:var(--g-yellow)}
+.seg-green{background:var(--g-green)}
+.seg-pink{background:var(--g-pink)}
+.seg span.small{visibility:hidden}
+.track{position:absolute;top:0;bottom:0;left:0;right:-30px;pointer-events:none}
+.marker{position:absolute;left:0;right:0;top:0;height:0;will-change:transform}
+.marker i{position:absolute;left:-3px;right:27px;top:-1.5px;height:3px;background:#fff;box-shadow:0 0 0 1.5px var(--ink);border-radius:2px}
+.marker svg{position:absolute;right:0;top:-12px;width:24px;height:24px;display:block}
+.btn.stop{width:100%;font-size:1.5em;letter-spacing:.08em;padding:.45em .2em;min-height:60px;background:var(--red)}
+
+.arrow{opacity:1;transform:translate(110.4px,287.4px) rotate(var(--ang,-18deg))}
+.enemy-arrow{opacity:0;transform:translate(240px,236px) rotate(155.4deg)}
+.shot .arrow{animation:fly .36s cubic-bezier(.35,.1,.7,1) forwards}
+.hurt .enemy-arrow{animation:efly .34s .2s linear forwards}
+.hurt .archer{animation:blink .22s .54s 3}
+
+
+/* 활쏘기: 몽골군 10명 */
+.ms{transform-box:fill-box;transform-origin:50% 100%}
+.ms.die{animation:down .5s .3s ease-in forwards}
+.ms.flee{animation:flee 1.2s var(--d,0s) ease-in forwards}
+.m-boss{transform-box:fill-box;transform-origin:50% 100%}
+.boss .m-boss{animation:bossdie 1.2s .34s ease-in forwards}
+@keyframes flee{0%{transform:scaleX(-1)}20%{transform:translateY(-5px) scaleX(-1)}100%{transform:translateX(230px) scaleX(-1);opacity:0}}
+@keyframes bossdie{0%{transform:none}12%{transform:rotate(-9deg)}26%{transform:rotate(7deg)}40%{transform:rotate(-5deg)}100%{transform:translate(30px,12px) rotate(-78deg);opacity:0}}
+
+/* ---------- 배 운전 화면 ---------- */
+#scr-boat{background:#1f6fb0}
+#boat-cv{position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none}
+.boat-hud{position:absolute;z-index:2;top:max(.6em, env(safe-area-inset-top, 0px));left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;pointer-events:none}
+.pill{display:flex;align-items:center;gap:.4em;background:rgba(251,241,216,.95);border:.18em solid var(--ink);border-radius:999px;padding:.2em .8em;font-size:.9em;box-shadow:0 .2em 0 rgba(58,38,24,.35)}
+.prog{width:clamp(90px, 28vw, 240px);height:.85em;background:#d9cdb4;border:.14em solid var(--ink);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--jade)}
+.boat-msg{position:absolute;z-index:3;top:24%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+.boat-intro{position:absolute;z-index:4;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;padding:16px;background:rgba(28,20,38,.35)}
+.boat-intro .panel{font-size:1.1em;line-height:1.5}
+.ctrl{position:absolute;z-index:3;right:max(14px, env(safe-area-inset-right, 0px));bottom:max(14px, env(safe-area-inset-bottom, 0px));display:flex;align-items:center;gap:clamp(10px, 3vw, 22px)}
+.joy{position:relative;width:clamp(124px, 30vmin, 176px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#6c7581 0,#434a55 70%);border:.22em solid var(--ink);box-shadow:0 .3em 0 rgba(0,0,0,.35),inset 0 0 0 .35em #8d96a2;touch-action:none;cursor:grab}
+.joy .ar{position:absolute;top:50%;transform:translateY(-50%);color:#e9edf2;font-size:1.3em;pointer-events:none}
+.joy .ar.l{left:9%}.joy .ar.r{right:9%}
+.joy .knob{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#c3c8cf 45%,#878e98 100%);border:.18em solid var(--ink);box-shadow:0 .2em .3em rgba(0,0,0,.4);pointer-events:none;will-change:transform}
+.shield-btn{position:relative;width:clamp(110px, 26vmin, 156px);aspect-ratio:1;border-radius:50%;border:.3em solid #e2a93b;background:radial-gradient(circle at 40% 35%,#c98a4a 0,#8a5a34 75%);box-shadow:0 .35em 0 var(--ink),0 0 0 .18em var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff6dc;font:inherit;font-weight:900;font-size:1em;touch-action:none;cursor:pointer;padding:0;transition:transform .06s}
+.shield-btn svg{width:46%;height:46%;pointer-events:none}
+.shield-btn span{pointer-events:none;text-shadow:0 .08em 0 var(--ink)}
+.shield-btn.on{transform:translateY(.25em) scale(.95);box-shadow:0 .1em 0 var(--ink),0 0 0 .18em var(--ink),0 0 1.2em .3em #ffe27a}
+.shield-btn.alert{animation:alert .5s ease-in-out infinite alternate}
+@keyframes alert{to{box-shadow:0 .35em 0 var(--ink),0 0 0 .18em var(--ink),0 0 1.4em .5em #ff5a3a}}
+
+#boat-msg{top:calc(max(.6em, env(safe-area-inset-top, 0px)) + 2.9em);font-size:.95em;padding:.3em 1em;border-width:.16em}
+
+/* ---------- 끝 화면 ---------- */
+.end-ui{justify-content:flex-start;padding-top:max(7vh, 1.4em)}
+.end-title{margin:0;font-size:clamp(1.7em, min(7.6vw, 9vh), 3.4em);font-weight:900;line-height:1.18;text-align:center;text-wrap:balance}
+#scr-fail .end-title{font-size:clamp(2.4em, min(13vw, 13vh), 5em);color:#ffd9cf}
+#fail-cause{background:#2b1d26;color:#ffe9c9;border-color:#120c14;box-shadow:0 .3em 0 rgba(0,0,0,.45),inset 0 0 0 .28em #47303a}
+.island{transform-box:view-box}
+#scr-win.on .island{animation:rise 1.5s cubic-bezier(.2,.8,.2,1) both}
+
+/* ---------- 움직임 ---------- */
+@keyframes pop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes fly{0%{transform:translate(110.4px,287.4px) rotate(var(--ang,-18deg)) translateX(0);opacity:1}88%{opacity:1}100%{transform:translate(110.4px,287.4px) rotate(var(--ang,-18deg)) translateX(var(--dist,84px));opacity:0}}
+@keyframes efly{0%{transform:translate(240px,236px) rotate(155.4deg) translateX(0);opacity:1}90%{opacity:1}100%{transform:translate(240px,236px) rotate(155.4deg) translateX(118px);opacity:0}}
+@keyframes blink{50%{opacity:.3}}
+@keyframes down{to{transform:rotate(70deg);opacity:0}}
+@keyframes rise{from{transform:translateY(150px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes smoke{from{transform:translateY(8px);opacity:.75}to{transform:translateY(-22px);opacity:.3}}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.92,1.1)}}
+.screen.on .bob{animation:bob .55s ease-in-out infinite alternate}
+.screen.on .bob.b2{animation-duration:.48s;animation-delay:-.2s}
+.screen.on .bob.b3{animation-duration:.62s;animation-delay:-.4s}
+.screen.on .drift{animation:drift 3.2s ease-in-out infinite alternate}
+.screen.on .smoke{animation:smoke 3.4s ease-in-out infinite alternate}
+.screen.on .flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){
+  .screen.on .bob,.screen.on .drift,.screen.on .smoke,.screen.on .flick,.btn.start{animation:none}
+  #scr-win.on .island{animation-duration:.01s}
+}
+</style>
+<div id="game">
+
+<!-- ====================== 공통 그림 조각 ====================== -->
+<svg class="defs" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="g-dusk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="410">
+    <stop offset="0" stop-color="#ffab73"/><stop offset=".55" stop-color="#ffd596"/><stop offset="1" stop-color="#fff0c9"/>
+  </linearGradient>
+  <linearGradient id="g-day" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400">
+    <stop offset="0" stop-color="#79c6f3"/><stop offset=".6" stop-color="#c4e9fb"/><stop offset="1" stop-color="#fdf3d6"/>
+  </linearGradient>
+  <linearGradient id="g-sea" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="600">
+    <stop offset="0" stop-color="#52b4e6"/><stop offset="1" stop-color="#1f6fb0"/>
+  </linearGradient>
+  <linearGradient id="g-night" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="420">
+    <stop offset="0" stop-color="#1c1426"/><stop offset=".6" stop-color="#4c2132"/><stop offset="1" stop-color="#b4552d"/>
+  </linearGradient>
+
+  <!-- 고려군 (100×140) -->
+  <symbol id="s-goryeo" viewBox="0 0 100 140">
+    <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="34" y="106" width="13" height="22" rx="5" fill="#2b3f63"/>
+      <rect x="53" y="106" width="13" height="22" rx="5" fill="#2b3f63"/>
+      <ellipse cx="40" cy="131" rx="11" ry="6" fill="#3a2618"/>
+      <ellipse cx="62" cy="131" rx="11" ry="6" fill="#3a2618"/>
+      <path d="M27 82Q27 66 50 66Q73 66 73 82L76 112Q50 121 24 112Z" fill="#3d6fb3"/>
+      <path d="M25.4 99Q50 106 74.6 99L75.5 107Q50 115 24.5 107Z" fill="#c8402f"/>
+      <path d="M25 42L20 62Q28 69 35 62L35 46Z" fill="#3d6fb3"/>
+      <path d="M75 42L80 62Q72 69 65 62L65 46Z" fill="#3d6fb3"/>
+      <circle cx="50" cy="44" r="25" fill="#ffe1c2"/>
+      <path d="M24 40Q24 13 50 13Q76 13 76 40Z" fill="#96a2b2"/>
+      <rect x="21" y="35" width="58" height="9" rx="4.5" fill="#6b7686"/>
+      <path d="M50 14V35" fill="none" stroke-width="2"/>
+      <path d="M50 5Q40 -4 34 6" fill="none" stroke="#d5402f" stroke-width="4"/>
+      <circle cx="50" cy="9" r="5" fill="#d5402f"/>
+    </g>
+    <g fill="#f4c542"><circle cx="38" cy="79" r="2.3"/><circle cx="50" cy="77" r="2.3"/><circle cx="62" cy="79" r="2.3"/><circle cx="36" cy="90" r="2.3"/><circle cx="50" cy="89" r="2.3"/><circle cx="64" cy="90" r="2.3"/></g>
+    <circle cx="44" cy="53" r="3.4" fill="#3a2618"/><circle cx="62" cy="53" r="3.4" fill="#3a2618"/>
+    <ellipse cx="35" cy="60" rx="5" ry="3" fill="#ff9d8a" opacity=".75"/><ellipse cx="68" cy="60" rx="5" ry="3" fill="#ff9d8a" opacity=".75"/>
+    <path d="M48 61Q53 65 58 61" fill="none" stroke="#3a2618" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 창을 든 고려군 -->
+  <symbol id="s-goryeo-spear" viewBox="0 0 100 140">
+    <use href="#s-goryeo" width="100" height="140"/>
+    <g stroke="#3a2618" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M86 18V132" stroke-width="7"/><path d="M86 18V132" stroke="#9a6a3a" stroke-width="3.5"/>
+      <path d="M86 2L80 20H92Z" fill="#e6edf3" stroke-width="2.5"/>
+      <path d="M70 82L85 86" stroke-width="11"/><path d="M70 82L85 86" stroke="#3d6fb3" stroke-width="6"/>
+      <circle cx="86" cy="86" r="5.5" fill="#ffe1c2" stroke-width="2.5"/>
+      <path d="M30 82L20 97" stroke-width="11"/><path d="M30 82L20 97" stroke="#3d6fb3" stroke-width="6"/>
+      <circle cx="19" cy="99" r="5.5" fill="#ffe1c2" stroke-width="2.5"/>
+    </g>
+  </symbol>
+
+  <!-- 몽골군 (100×140) -->
+  <symbol id="s-mongol" viewBox="0 0 100 140">
+    <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="34" y="108" width="13" height="20" rx="5" fill="#6b4526"/>
+      <rect x="53" y="108" width="13" height="20" rx="5" fill="#6b4526"/>
+      <path d="M26 131Q30 124 44 126Q52 128 50 134Q38 138 26 136Z" fill="#3a2618"/>
+      <path d="M52 131Q56 124 70 126Q78 128 76 134Q64 138 52 136Z" fill="#3a2618"/>
+      <path d="M26 82Q26 66 50 66Q74 66 74 82L78 114Q50 123 22 114Z" fill="#b8742f"/>
+      <path d="M22.4 112Q50 121 77.6 112L78.4 119Q50 128 21.6 119Z" fill="#f3e6cc"/>
+      <path d="M40 68L60 100" fill="none"/>
+      <path d="M24.6 98Q50 105 75.4 98L76.2 105.5Q50 113 23.8 105.5Z" fill="#2a8a7c"/>
+      <path d="M27 52Q21 62 26 72" fill="none" stroke-width="6"/>
+      <path d="M73 52Q79 62 74 72" fill="none" stroke-width="6"/>
+      <circle cx="50" cy="44" r="25" fill="#f6d3a8"/>
+      <path d="M30 30Q50 -6 70 30Z" fill="#b5352b"/>
+      <rect x="19" y="26" width="62" height="16" rx="8" fill="#f3e6cc"/>
+      <circle cx="50" cy="9" r="4.5" fill="#f4c542"/>
+    </g>
+    <path d="M27 34h5M40 32v6M52 31v6M64 32v6M73 34h-4" stroke="#cdb994" stroke-width="2" stroke-linecap="round"/>
+    <path d="M30 47L42 51M49 51L61 47" fill="none" stroke="#3a2618" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="37" cy="55" r="3.2" fill="#3a2618"/><circle cx="55" cy="55" r="3.2" fill="#3a2618"/>
+    <ellipse cx="30" cy="61" rx="4.5" ry="2.8" fill="#f08a6e" opacity=".7"/><ellipse cx="63" cy="61" rx="4.5" ry="2.8" fill="#f08a6e" opacity=".7"/>
+    <path d="M37 64Q41 60 46 64Q51 60 55 64" fill="none" stroke="#3a2618" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- 칼과 방패를 든 몽골군 -->
+  <symbol id="s-mongol-sword" viewBox="0 0 100 140">
+    <use href="#s-mongol" width="100" height="140"/>
+    <g stroke="#3a2618" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M13 70Q0 46 16 20" stroke-width="9"/><path d="M13 70Q0 46 16 20" stroke="#e6edf3" stroke-width="4.5"/>
+      <path d="M7 73L20 66" stroke-width="5"/>
+      <path d="M30 84L14 72" stroke-width="11"/><path d="M30 84L14 72" stroke="#b8742f" stroke-width="6"/>
+      <circle cx="13" cy="71" r="5.5" fill="#f6d3a8" stroke-width="2.5"/>
+      <circle cx="82" cy="96" r="14" fill="#8a5a34" stroke-width="3"/>
+      <circle cx="82" cy="96" r="5" fill="#f4c542" stroke-width="2.5"/>
+    </g>
+  </symbol>
+
+  <!-- 말 (170×130) -->
+  <symbol id="s-horse" viewBox="0 0 170 130">
+    <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M32 58Q6 62 10 98Q22 84 36 76Z" fill="#3a2618"/>
+      <rect x="54" y="84" width="11" height="36" rx="4" fill="#7a4c2a"/>
+      <rect x="108" y="84" width="11" height="36" rx="4" fill="#7a4c2a"/>
+      <rect x="40" y="86" width="11" height="38" rx="4" fill="#a56b3d"/>
+      <rect x="96" y="86" width="11" height="38" rx="4" fill="#a56b3d"/>
+      <path d="M38 121h15v6h-15zM94 121h15v6h-15z" fill="#3a2618"/>
+      <ellipse cx="82" cy="68" rx="52" ry="27" fill="#a56b3d"/>
+      <path d="M112 58Q118 26 142 19Q160 16 165 33Q167 46 152 48Q141 48 137 62Q128 80 110 76Z" fill="#a56b3d"/>
+      <path d="M139 20L141 7L150 18Z" fill="#a56b3d"/>
+      <path d="M114 52Q116 28 138 18Q128 34 127 56Z" fill="#3a2618"/>
+      <path d="M60 44H102V70Q81 79 60 70Z" fill="#b5352b"/>
+      <path d="M60 52H102" stroke="#f4c542" stroke-width="2.5"/>
+    </g>
+    <circle cx="151" cy="31" r="2.8" fill="#3a2618"/><circle cx="162" cy="40" r="1.5" fill="#3a2618"/>
+  </symbol>
+
+  <!-- 말을 탄 몽골군 (오른쪽을 봄, 170×172) -->
+  <symbol id="s-cavalry" viewBox="0 0 170 172">
+    <g transform="translate(125 0) scale(-1 1)"><use href="#s-mongol-sword" width="80" height="112"/></g>
+    <use href="#s-horse" y="42" width="170" height="130"/>
+  </symbol>
+
+  <!-- 몽골 장군 살리타 -->
+  <symbol id="s-salita" viewBox="0 0 170 172">
+    <use href="#s-cavalry" width="170" height="172"/>
+    <path d="M85 5Q66 -20 90 -32Q82 -14 93 4Z" fill="#f4c542" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M62 60Q52 84 60 104L72 96Q68 80 74 62Z" fill="#7a2a6a" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#3a2618" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M112 -30V96" stroke-width="5"/><path d="M112 -30V96" stroke="#b98a55" stroke-width="2"/>
+      <path d="M114 -26H150L140 -12L150 2H114Z" fill="#d5402f"/>
+      <circle cx="129" cy="-12" r="5" fill="#f4c542"/>
+      <path d="M70 62Q86 56 102 62L100 88Q86 94 72 88Z" fill="#f4c542"/>
+      <path d="M68 12Q85 -2 102 12L100 20H70Z" fill="#f4c542"/>
+      <path d="M76 18L85 8L94 18" fill="none" stroke="#d5402f" stroke-width="2.5"/>
+    </g>
+    <g fill="#d5402f"><circle cx="78" cy="70" r="2.4"/><circle cx="86" cy="68" r="2.4"/><circle cx="94" cy="70" r="2.4"/><circle cx="78" cy="80" r="2.4"/><circle cx="86" cy="79" r="2.4"/><circle cx="94" cy="80" r="2.4"/></g>
+  </symbol>
+
+  <!-- 고려 왕 (100×140) -->
+  <symbol id="s-king" viewBox="0 0 100 140">
+    <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="40" cy="132" rx="11" ry="5.5" fill="#3a2618"/><ellipse cx="62" cy="132" rx="11" ry="5.5" fill="#3a2618"/>
+      <path d="M24 84Q24 66 50 66Q76 66 76 84L82 126Q50 136 18 126Z" fill="#f2c230"/>
+      <ellipse cx="21" cy="97" rx="9" ry="14" fill="#f2c230"/><ellipse cx="79" cy="97" rx="9" ry="14" fill="#f2c230"/>
+      <path d="M23 100Q50 107 77 100L78 108Q50 115 22 108Z" fill="#c8402f"/>
+      <circle cx="50" cy="84" r="8" fill="#e8892b"/>
+      <ellipse cx="21" cy="24" rx="9" ry="4.5" fill="#2b2b33"/><ellipse cx="79" cy="24" rx="9" ry="4.5" fill="#2b2b33"/>
+      <path d="M33 22Q50 -4 67 22Z" fill="#2b2b33"/>
+      <circle cx="50" cy="44" r="25" fill="#ffe1c2"/>
+      <path d="M25 38Q25 14 50 14Q75 14 75 38Z" fill="#2b2b33"/>
+    </g>
+    <path d="M33 49L43 46M57 46L67 49" fill="none" stroke="#3a2618" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="41" cy="54" r="3.2" fill="#3a2618"/><circle cx="59" cy="54" r="3.2" fill="#3a2618"/>
+    <ellipse cx="33" cy="61" rx="5" ry="3" fill="#ff9d8a" opacity=".7"/><ellipse cx="67" cy="61" rx="5" ry="3" fill="#ff9d8a" opacity=".7"/>
+    <ellipse cx="50" cy="63" rx="3.4" ry="2.8" fill="#3a2618"/>
+  </symbol>
+
+
+  <!-- 한국 전통 기와 지붕 (400×110, 늘려서 사용) -->
+  <pattern id="p-giwa" patternUnits="userSpaceOnUse" width="11" height="12">
+    <rect width="11" height="12" fill="#5d6c7c"/>
+    <rect x="7" width="4" height="12" fill="#3b4652"/>
+    <rect x="1.5" width="2" height="12" fill="#7d8c9b"/>
+    <path d="M0 11.4H11" stroke="#4a5663" stroke-width="1"/>
+  </pattern>
+  <symbol id="s-roof" viewBox="0 0 400 110" preserveAspectRatio="none">
+    <path d="M2 86Q40 96 72 70Q92 48 100 24H300Q308 48 328 70Q360 96 398 86Q384 104 344 104Q200 94 56 104Q16 104 2 86Z" fill="url(#p-giwa)" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M100 24Q86 64 40 90M300 24Q314 64 360 90" fill="none" stroke="#2f3a45" stroke-width="6" stroke-linecap="round"/>
+    <path d="M6 90Q20 101 56 100Q200 90 344 100Q380 101 394 90" fill="none" stroke="#2f3a45" stroke-width="7" stroke-linecap="round"/>
+    <path d="M24 98Q200 86 376 98" fill="none" stroke="#e8e2d2" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/>
+    <path d="M92 14H308V28H92Z" fill="#2f3a45" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M100 18H300" stroke="#e8e2d2" stroke-width="2" stroke-dasharray="6 6"/>
+    <path d="M92 28Q80 20 84 2Q96 10 100 14Z" fill="#2f3a45" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M308 28Q320 20 316 2Q304 10 300 14Z" fill="#2f3a45" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="s-pine" viewBox="0 0 60 90">
+    <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+      <rect x="26" y="52" width="8" height="36" rx="2" fill="#8a5a34"/>
+      <ellipse cx="30" cy="48" rx="26" ry="14" fill="#3f8f55"/>
+      <ellipse cx="30" cy="31" rx="20" ry="12" fill="#4aa663"/>
+      <ellipse cx="30" cy="16" rx="13" ry="10" fill="#5cb872"/>
+    </g>
+  </symbol>
+
+  <symbol id="s-flag" viewBox="0 0 44 100">
+    <g stroke="#3a2618" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 6V98" stroke-width="5"/><path d="M6 6V98" stroke="#b98a55" stroke-width="2"/>
+      <path d="M8 8H42L33 21L42 34H8Z" fill="currentColor" stroke-width="3"/>
+      <circle cx="6" cy="5" r="4" fill="#f4c542" stroke-width="2.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="s-cloud" viewBox="0 0 150 60">
+    <g fill="#fff"><ellipse cx="45" cy="38" rx="40" ry="18"/><ellipse cx="78" cy="26" rx="34" ry="22"/><ellipse cx="110" cy="40" rx="36" ry="16"/></g>
+  </symbol>
+
+  <symbol id="s-dust" viewBox="0 0 90 40">
+    <g fill="#f6e7bd"><circle cx="20" cy="26" r="14"/><circle cx="42" cy="20" r="18"/><circle cx="66" cy="27" r="13"/></g>
+  </symbol>
+
+  <symbol id="s-flame" viewBox="0 0 40 60">
+    <path d="M20 0Q37 22 35 40Q33 58 20 58Q7 58 5 40Q4 26 13 16Q13 28 19 30Q15 14 20 0Z" fill="#ff7a2a"/>
+    <path d="M20 26Q29 38 27 47Q25 56 20 56Q14 56 13 47Q13 40 20 26Z" fill="#ffd23f"/>
+  </symbol>
+
+  <symbol id="s-shot" viewBox="0 0 60 12">
+    <g stroke="#3a2618" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 6H48" stroke-width="3.2"/>
+      <path d="M46 1.5L58 6L46 10.5Z" fill="#e6edf3" stroke-width="2"/>
+      <path d="M2 2L10 6L2 10" fill="none" stroke="#d5402f" stroke-width="2.6"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<!-- ====================== 1. 시작 화면 ====================== -->
+<section class="screen on" id="scr-start" aria-label="시작 화면">
+  <div class="bg">
+    <svg class="scene" viewBox="0 0 800 600" aria-hidden="true">
+      <rect x="-1600" y="-2600" width="4000" height="3200" fill="url(#g-dusk)"/>
+      <circle cx="590" cy="200" r="62" fill="#fff3c4" opacity=".6"/><circle cx="590" cy="200" r="44" fill="#ffc45c"/>
+      <use href="#s-cloud" x="70" y="120" width="150" height="60" opacity=".85"/>
+      <use href="#s-cloud" x="330" y="74" width="110" height="44" opacity=".7"/>
+      <use href="#s-cloud" x="690" y="110" width="140" height="56" opacity=".8"/>
+      <path d="M-700 420V330Q-560 250 -430 330Q-330 230 -200 320Q-90 220 30 310Q130 230 240 320Q340 240 450 325Q560 250 660 330Q770 240 890 320Q1000 250 1120 330Q1260 240 1500 330V420Z" fill="#e6b089"/>
+      <path d="M-700 430V372Q-520 300 -360 370Q-220 310 -60 372Q80 300 220 368Q360 312 500 372Q640 306 780 370Q940 310 1100 372Q1300 310 1500 372V430Z" fill="#a9b877"/>
+      <rect x="-1600" y="410" width="4000" height="1400" fill="#dcc27c"/>
+      <path d="M-1600 474Q400 446 2400 474V548Q400 512 -1600 548Z" fill="#ead7a0"/>
+      <!-- 날아오는 화살 -->
+      <use href="#s-shot" width="60" height="12" transform="translate(640 290) rotate(196)"/>
+      <use href="#s-shot" width="60" height="12" transform="translate(662 338) rotate(188)"/>
+      <use href="#s-shot" width="60" height="12" transform="translate(630 378) rotate(172)"/>
+      <!-- 성벽 위 고려군 -->
+      <use href="#s-flag" x="102" y="184" width="26" height="60" color="#2f5f9e"/>
+      <use href="#s-flag" x="-10" y="216" width="40" height="92" color="#d5402f"/>
+      <use href="#s-goryeo-spear" x="180" y="266" width="62" height="87"/>
+      <use href="#s-goryeo-spear" x="222" y="270" width="62" height="87"/>
+      <!-- 고려 성 -->
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <rect x="-700" y="338" width="1010" height="114" fill="#cfc8b6"/>
+      </g>
+      <path d="M-700 331H310" stroke="#3a2618" stroke-width="26" stroke-dasharray="30 14"/>
+      <path d="M-700 332H307" stroke="#cfc8b6" stroke-width="20" stroke-dasharray="24 20" stroke-dashoffset="-3"/>
+      <path d="M-60 372h36M36 398h36M196 366h36M246 404h36M-150 412h36M270 380h26M150 426h36" stroke="#a79f8c" stroke-width="3" stroke-linecap="round"/>
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <rect x="30" y="302" width="150" height="150" fill="#bdb5a2"/>
+        <path d="M75 452V402Q105 360 135 402V452Z" fill="#6b4226"/>
+        <path d="M105 374V452" fill="none"/>
+        <rect x="46" y="264" width="118" height="38" fill="#f3e6c8"/>
+        <rect x="46" y="264" width="11" height="38" fill="#d5402f"/><rect x="99" y="264" width="11" height="38" fill="#d5402f"/><rect x="153" y="264" width="11" height="38" fill="#d5402f"/>
+      </g>
+      <use href="#s-roof" x="6" y="220" width="198" height="54"/>
+      <!-- 성 앞의 고려군 -->
+      <use href="#s-goryeo-spear" x="222" y="420" width="86" height="120"/>
+      <use href="#s-goryeo-spear" x="296" y="440" width="94" height="132"/>
+      <!-- 몽골군 -->
+      <use href="#s-flag" x="596" y="300" width="40" height="92" color="#f3e6cc"/>
+      <use href="#s-flag" x="742" y="286" width="40" height="92" color="#f3e6cc"/>
+      <use href="#s-mongol-sword" x="636" y="362" width="64" height="90"/>
+      <g transform="translate(820 336) scale(-1 1)"><g class="bob b3"><use href="#s-cavalry" width="130" height="132"/></g></g>
+      <g transform="translate(980 356) scale(-1 1)"><g class="bob b2"><use href="#s-cavalry" width="150" height="152"/></g></g>
+      <use href="#s-dust" x="700" y="470" width="110" height="48" opacity=".9"/>
+      <g transform="translate(722 366) scale(-1 1)"><g class="bob b2"><use href="#s-cavalry" width="156" height="158"/></g></g>
+      <use href="#s-dust" x="590" y="512" width="120" height="52" opacity=".9"/>
+      <g transform="translate(650 396) scale(-1 1)"><g class="bob"><use href="#s-cavalry" width="186" height="188"/></g></g>
+      <use href="#s-dust" x="596" y="548" width="130" height="56" opacity=".95"/>
+    </svg>
+  </div>
+  <div class="ui">
+    <h1 class="title outline">몽골의 침입을 <b>막아라!</b></h1>
+    <button type="button" class="btn start" id="btn-start">START</button>
+    <span></span>
+  </div>
+</section>
+
+<!-- ====================== 2. 첫 번째 선택 ====================== -->
+<section class="screen" id="scr-c1" aria-label="첫 번째 선택">
+  <div class="bg">
+    <svg class="scene" viewBox="0 0 800 600" aria-hidden="true">
+      <rect x="-1600" y="-2600" width="4000" height="3200" fill="url(#g-dusk)"/>
+      <use href="#s-cloud" x="120" y="110" width="150" height="60" opacity=".85"/>
+      <use href="#s-cloud" x="600" y="90" width="130" height="52" opacity=".75"/>
+      <path d="M-700 420V330Q-560 250 -430 330Q-330 230 -200 320Q-90 220 30 310Q130 230 240 320Q340 240 450 325Q560 250 660 330Q770 240 890 320Q1000 250 1120 330Q1260 240 1500 330V420Z" fill="#e6b089"/>
+      <!-- 언덕을 넘어오는 몽골군 -->
+      <path d="M430 430Q640 250 900 330Q1200 300 1500 360V430Z" fill="#b9bf7c"/>
+      <use href="#s-flag" x="640" y="212" width="36" height="84" color="#f3e6cc"/>
+      <use href="#s-flag" x="760" y="232" width="36" height="84" color="#f3e6cc"/>
+      <g transform="translate(860 262) scale(-1 1)"><g class="bob b3"><use href="#s-cavalry" width="96" height="97"/></g></g>
+      <g transform="translate(770 250) scale(-1 1)"><g class="bob b2"><use href="#s-cavalry" width="100" height="101"/></g></g>
+      <use href="#s-dust" x="640" y="322" width="100" height="44" opacity=".9"/>
+      <g transform="translate(690 258) scale(-1 1)"><g class="bob"><use href="#s-cavalry" width="110" height="111"/></g></g>
+      <g transform="translate(610 290) scale(-1 1)"><g class="bob b2"><use href="#s-cavalry" width="104" height="105"/></g></g>
+      <use href="#s-dust" x="520" y="356" width="110" height="48" opacity=".95"/>
+      <!-- 궁궐 담 -->
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <rect x="-700" y="376" width="2200" height="52" fill="#ecdcc0"/>
+        <path d="M-700 364H1500V380H-700Z" fill="#46586b"/>
+      </g>
+      <rect x="-1600" y="426" width="4000" height="1400" fill="#e2cf95"/>
+      <path d="M-1600 492Q400 474 2400 492V560Q400 536 -1600 560Z" fill="#efe0b0"/>
+      <use href="#s-pine" x="462" y="318" width="64" height="96"/>
+      <use href="#s-pine" x="40" y="322" width="60" height="90"/>
+      <!-- 궁궐 -->
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <rect x="112" y="430" width="346" height="24" fill="#cfc8b6"/>
+        <rect x="140" y="336" width="290" height="96" fill="#f3e6c8"/>
+        <rect x="140" y="336" width="290" height="12" fill="#2a8a7c"/>
+        <rect x="140" y="336" width="13" height="96" fill="#d5402f"/><rect x="209" y="336" width="13" height="96" fill="#d5402f"/><rect x="348" y="336" width="13" height="96" fill="#d5402f"/><rect x="417" y="336" width="13" height="96" fill="#d5402f"/>
+        <path d="M242 432V372H328V432Z" fill="#8f2f24"/>
+        <path d="M285 372V432M242 392H328M242 412H328" fill="none" stroke-width="2"/>
+        <path d="M236 454H334L344 474H226Z" fill="#bdb5a2"/>
+      </g>
+      <use href="#s-roof" x="76" y="262" width="418" height="88"/>
+      <use href="#s-goryeo-spear" x="150" y="424" width="84" height="118"/>
+      <use href="#s-goryeo-spear" x="340" y="424" width="84" height="118"/>
+      <use href="#s-king" x="240" y="414" width="92" height="129"/>
+    </svg>
+  </div>
+  <div class="ui">
+    <p class="panel" id="c1-q" style="margin:0">몽골군이 침입하였습니다. 어떻게 할까요?</p>
+    <div class="choices" id="c1-choices">
+      <button type="button" class="btn" id="c1-a">가. 도망친다</button>
+      <button type="button" class="btn jade" id="c1-b">나. 맞서 싸운다</button>
+    </div>
+    <p class="panel notice" id="c1-notice" role="status" style="margin:0" hidden></p>
+  </div>
+</section>
+
+<!-- ====================== 3. 두 번째 선택 ====================== -->
+<section class="screen" id="scr-c2" aria-label="두 번째 선택">
+  <div class="bg">
+    <svg class="scene" viewBox="0 0 800 600" aria-hidden="true">
+      <rect x="-1600" y="-2600" width="4000" height="3200" fill="url(#g-day)"/>
+      <circle cx="170" cy="252" r="36" fill="#fff6c9"/>
+      <use href="#s-cloud" x="250" y="110" width="150" height="60" opacity=".9"/>
+      <use href="#s-cloud" x="610" y="150" width="120" height="48" opacity=".85"/>
+      <rect x="-1600" y="330" width="4000" height="90" fill="url(#g-sea)"/>
+      <g class="drift" fill="none" stroke="#d6f0fd" stroke-width="3" stroke-linecap="round" opacity=".85">
+        <path d="M60 356q10-8 20 0t20 0M260 372q10-8 20 0t20 0M450 350q10-8 20 0t20 0M700 378q10-8 20 0t20 0M-120 366q10-8 20 0t20 0M900 356q10-8 20 0t20 0"/>
+      </g>
+      <!-- 멀리 보이는 강화도 -->
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <path d="M498 338Q552 276 636 300Q704 268 780 338Z" fill="#7fc06a"/>
+        <path d="M560 326Q636 306 714 326V338H560Z" fill="#cfc8b6"/>
+      </g>
+      <use href="#s-flag" x="630" y="270" width="24" height="54" color="#2f5f9e"/>
+      <rect x="-1600" y="404" width="4000" height="1400" fill="#e6d39a"/>
+      <path d="M-1600 398Q400 388 2400 398V420Q400 410 -1600 420Z" fill="#9cc56d"/>
+      <path d="M-1600 478Q400 460 2400 478V556Q400 530 -1600 556Z" fill="#f2e4b6"/>
+      <use href="#s-pine" x="30" y="326" width="64" height="96"/>
+      <use href="#s-pine" x="96" y="346" width="52" height="78"/>
+      <!-- 팻말 -->
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+        <rect x="410" y="384" width="9" height="76" fill="#8a5a34"/>
+        <path d="M372 366H446L464 384L446 402H372Z" fill="#fbf1d8"/>
+      </g>
+      <text x="412" y="391" text-anchor="middle" font-size="18" font-weight="900" fill="#3a2618">강화도</text>
+      <!-- 강화도로 가는 고려군 -->
+      <use href="#s-flag" x="150" y="372" width="44" height="100" color="#2f5f9e"/>
+      <use href="#s-goryeo-spear" x="158" y="424" width="78" height="109"/>
+      <use href="#s-goryeo" x="212" y="446" width="72" height="101"/>
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M222 500H388" stroke-width="9"/><path d="M222 500H388" stroke="#9a6a3a" stroke-width="4"/>
+        <rect x="254" y="428" width="102" height="78" rx="7" fill="#c8402f"/>
+        <rect x="264" y="438" width="82" height="56" rx="5" fill="#6a2c22"/>
+      </g>
+      <svg x="266" y="432" width="78" height="66" viewBox="10 4 80 68" preserveAspectRatio="xMidYMin slice"><use href="#s-king" width="100" height="140"/></svg>
+      <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M264 438H282Q270 462 276 494H264Z" fill="#f4c542"/>
+        <path d="M346 438H328Q340 462 334 494H346Z" fill="#f4c542"/>
+        <circle cx="275" cy="466" r="3.5" fill="#d5402f" stroke-width="2"/><circle cx="335" cy="466" r="3.5" fill="#d5402f" stroke-width="2"/>
+        <rect x="258" y="488" width="94" height="12" rx="4" fill="#c8402f"/>
+        <path d="M262 494H348" stroke="#f4c542" stroke-width="3"/>
+        <path d="M236 434Q254 428 264 402H346Q356 428 374 434Q305 418 236 434Z" fill="#f2c230"/>
+        <circle cx="305" cy="397" r="6.5" fill="#f4c542"/>
+      </g>
+      <use href="#s-goryeo" x="344" y="446" width="72" height="101"/>
+      <!-- 길을 막은 몽골군 -->
+      <g transform="translate(712 364) scale(-1 1)"><use href="#s-salita" width="176" height="178"/></g>
+      <use href="#s-mongol-sword" x="446" y="424" width="80" height="112"/>
+      <use href="#s-mongol-sword" x="500" y="444" width="86" height="120"/>
+      <use href="#s-mongol-sword" x="566" y="456" width="90" height="126"/>
+    </svg>
+  </div>
+  <div class="ui">
+    <p class="panel" id="c2-q" style="margin:0">강화도로 이동하다 몽골군을 만났습니다. 어떻게 할까요?</p>
+    <div class="choices" id="c2-choices">
+      <button type="button" class="btn" id="c2-a">가. 검으로 싸운다</button>
+      <button type="button" class="btn jade" id="c2-b">나. 활로 싸운다</button>
+    </div>
+    <p class="panel notice" id="c2-notice" role="status" style="margin:0" hidden></p>
+  </div>
+</section>
+
+<!-- ====================== 4. 활쏘기 타이밍 게임 ====================== -->
+<section class="screen" id="scr-arch" aria-label="활쏘기 타이밍 게임">
+  <div class="arch">
+    <div class="arch-left">
+      <svg class="arch-svg" id="arch-svg" viewBox="0 0 340 400" aria-hidden="true">
+        <rect x="-2000" y="-2600" width="4400" height="3200" fill="url(#g-day)"/>
+        <circle cx="70" cy="70" r="26" fill="#fff6c9"/>
+        <use href="#s-cloud" x="120" y="40" width="96" height="38" opacity=".9"/>
+        <use href="#s-cloud" x="250" y="96" width="80" height="32" opacity=".85"/>
+        <use href="#s-cloud" x="-150" y="80" width="110" height="44" opacity=".8"/>
+        <use href="#s-cloud" x="430" y="50" width="110" height="44" opacity=".8"/>
+        <rect x="-2000" y="204" width="4400" height="60" fill="#57b0e0"/>
+        <path d="M-2000 262Q-900 226 -200 252Q-60 226 60 250Q160 232 250 248Q700 222 2400 252V300H-2000Z" fill="#b6dc93"/>
+        <path d="M-2000 292Q-600 250 60 286Q200 248 292 262Q700 272 2400 250V420H-2000Z" fill="#9ccf70"/>
+        <use href="#s-pine" x="150" y="214" width="34" height="51"/>
+        <use href="#s-pine" x="-80" y="216" width="40" height="60"/>
+        <use href="#s-pine" x="420" y="204" width="40" height="60"/>
+        <!-- 몽골군 -->
+        <g class="m-boss"><g transform="translate(352 166) scale(-1 1)"><use href="#s-salita" width="100" height="101"/></g>
+          <g transform="translate(300 142)"><rect x="-24" y="-12" width="48" height="20" rx="10" fill="#fbf1d8" stroke="#3a2618" stroke-width="2"/><text y="4" text-anchor="middle" font-size="12" font-weight="900" fill="#9c2a1f">살리타</text></g></g>
+        <g id="m-squad"></g>
+        <path d="M-2000 356Q-300 318 170 346Q300 358 2400 328V420H-2000Z" fill="#7fb957"/>
+        <path d="M30 372q6-10 12 0M200 380q6-10 12 0M290 366q6-10 12 0M-90 368q6-10 12 0M420 372q6-10 12 0" fill="none" stroke="#5c9a3f" stroke-width="3" stroke-linecap="round"/>
+        <!-- 몽골군의 화살 -->
+        <g class="enemy-arrow"><use href="#s-shot" y="-5" width="50" height="10"/></g>
+        <!-- 활을 든 고려군 -->
+        <g class="archer">
+          <g transform="translate(20 190) scale(1.3)">
+            <g stroke="#3a2618" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M22 70L36 108L24 112L12 76Z" fill="#8a5a34"/>
+              <path d="M14 70L8 58M19 68L15 55M24 68L23 55" fill="none" stroke="#d5402f" stroke-width="3"/>
+            </g>
+            <use href="#s-goryeo" width="100" height="140"/>
+            <g stroke="#3a2618" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <path d="M36 86Q46 100 69 76" stroke-width="11"/><path d="M36 86Q46 100 69 76" stroke="#3d6fb3" stroke-width="6"/>
+              <path d="M66 82L94 68" stroke-width="11"/><path d="M66 82L94 68" stroke="#3d6fb3" stroke-width="6"/>
+              <g transform="rotate(-18 60 78)">
+                <path d="M90 42L70 78L90 114" stroke="#fff8e6" stroke-width="1.6"/>
+                <path d="M90 42Q110 78 90 114" stroke-width="7.5"/><path d="M90 42Q110 78 90 114" stroke="#a66a2e" stroke-width="3.6"/>
+                <circle cx="99" cy="78" r="5.5" fill="#ffe1c2" stroke-width="2.4"/>
+                <circle cx="70" cy="78" r="5.2" fill="#ffe1c2" stroke-width="2.4"/>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g class="arrow" id="arrow"><use href="#s-shot" y="-6" width="62" height="12"/></g>
+      </svg>
+      <p class="panel arch-msg" id="arch-msg" role="status" hidden></p>
+    </div>
+    <div class="arch-right">
+      <div class="hud">
+        <div class="hud-row"><span>목숨:</span><span class="hearts" id="hearts" role="img" aria-label="목숨 3개"></span></div>
+        <div class="hud-row"><span>남은 몽골군: <b id="mongol-count">10</b>명</span></div>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge" id="gauge"></div>
+        <div class="track" id="track">
+          <div class="marker" id="marker">
+            <i></i>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3L21 12L4 21Z" fill="#e5261b" stroke="#3a2618" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn stop" id="btn-stop" disabled>STOP</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 5. 배 운전 게임 ====================== -->
+<section class="screen" id="scr-boat" aria-label="강화도로 배 몰기">
+  <canvas id="boat-cv"></canvas>
+  <div class="boat-hud">
+    <div class="pill"><span>목숨:</span><span class="hearts" id="boat-hearts"></span></div>
+    <div class="pill"><span>강화도까지</span><span class="prog"><i id="boat-prog"></i></span></div>
+  </div>
+  <p class="panel notice boat-msg" id="boat-msg" role="status" hidden></p>
+  <div class="ctrl">
+    <div class="joy" id="joy" aria-label="조이스틱: 왼쪽 오른쪽"><span class="ar l">◀</span><span class="ar r">▶</span><div class="knob" id="knob"></div></div>
+    <button type="button" class="shield-btn" id="btn-shield" aria-label="방패">
+      <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2L37 8V22Q37 36 20 42Q3 36 3 22V8Z" fill="#2f5f9e" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/><path d="M20 10V34M10 20H30" stroke="#f4c542" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>방패</span>
+    </button>
+  </div>
+  <div class="boat-intro" id="boat-intro">
+    <p class="panel" style="margin:0">고려의 배를 타고 강화도로 가요!<br>🕹️ 조이스틱으로 몽골 배를 피하고<br>🛡️ 화살이 오면 방패를 누르세요.</p>
+    <button type="button" class="btn jade start" id="btn-sail">출발!</button>
+  </div>
+</section>
+
+<!-- ====================== 5. 성공 화면 ====================== -->
+<section class="screen" id="scr-win" aria-label="게임 성공">
+  <div class="bg">
+    <svg class="scene" viewBox="0 0 800 600" aria-hidden="true">
+      <rect x="-1600" y="-2600" width="4000" height="3200" fill="url(#g-day)"/>
+      <circle cx="660" cy="180" r="58" fill="#fff6c9" opacity=".7"/><circle cx="660" cy="180" r="40" fill="#ffd95c"/>
+      <use href="#s-cloud" x="80" y="140" width="160" height="64" opacity=".95"/>
+      <use href="#s-cloud" x="360" y="90" width="120" height="48" opacity=".9"/>
+      <path d="M220 210q10-10 20 0q10-10 20 0M520 250q8-8 16 0q8-8 16 0M150 270q7-7 14 0q7-7 14 0" fill="none" stroke="#3a2618" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="-1600" y="330" width="4000" height="1500" fill="url(#g-sea)"/>
+      <g class="drift" fill="none" stroke="#d6f0fd" stroke-width="3.5" stroke-linecap="round" opacity=".85">
+        <path d="M40 360q10-8 20 0t20 0M640 372q10-8 20 0t20 0M-200 380q10-8 20 0t20 0M900 360q10-8 20 0t20 0M110 420q10-8 20 0t20 0M690 440q10-8 20 0t20 0"/>
+      </g>
+      <!-- 강화도 -->
+      <g class="island">
+        <ellipse cx="400" cy="452" rx="250" ry="34" fill="#f5e6ae" stroke="#3a2618" stroke-width="3"/>
+        <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+          <path d="M182 452Q200 330 316 300Q400 258 498 300Q604 330 618 452Z" fill="#7fc06a"/>
+          <path d="M260 372Q330 320 400 322" fill="none" stroke="#5fa350" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <use href="#s-pine" x="250" y="318" width="50" height="75"/>
+        <use href="#s-pine" x="504" y="320" width="50" height="75"/>
+        <use href="#s-flag" x="394" y="236" width="24" height="56" color="#f4c542"/>
+        <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+          <rect x="352" y="300" width="96" height="40" fill="#f3e6c8"/>
+          <rect x="352" y="300" width="9" height="40" fill="#d5402f"/><rect x="396" y="300" width="9" height="40" fill="#d5402f"/><rect x="439" y="300" width="9" height="40" fill="#d5402f"/>
+        </g>
+        <use href="#s-roof" x="322" y="262" width="156" height="46"/>
+        <use href="#s-flag" x="286" y="330" width="36" height="84" color="#2f5f9e"/>
+        <use href="#s-flag" x="486" y="330" width="36" height="84" color="#d5402f"/>
+        <path d="M226 408Q400 364 574 408" fill="none" stroke="#3a2618" stroke-width="24" stroke-dasharray="26 12"/>
+        <path d="M226 408Q400 364 574 408" fill="none" stroke="#cfc8b6" stroke-width="18" stroke-dasharray="20 18" stroke-dashoffset="-3"/>
+        <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">
+          <path d="M222 414Q400 370 578 414V448Q400 408 222 448Z" fill="#cfc8b6"/>
+          <rect x="364" y="366" width="72" height="62" fill="#bdb5a2"/>
+          <path d="M384 428V402Q400 380 416 402V428Z" fill="#6b4226"/>
+        </g>
+        <use href="#s-roof" x="340" y="334" width="120" height="38"/>
+        <path d="M250 428h26M300 414h26M470 414h26M524 428h26" stroke="#a79f8c" stroke-width="3" stroke-linecap="round"/>
+        <!-- 배 -->
+        <g stroke="#3a2618" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M214 434V500" stroke-width="5"/>
+          <path d="M218 438Q250 456 220 486Z" fill="#fbf1d8"/>
+        </g>
+        <svg x="176" y="462" width="34" height="34" viewBox="14 4 72 72"><use href="#s-king" width="100" height="140"/></svg>
+        <svg x="224" y="466" width="30" height="30" viewBox="14 4 72 72"><use href="#s-goryeo" width="100" height="140"/></svg>
+        <path d="M160 494H272Q264 524 240 524H190Q168 524 160 494Z" fill="#8a5a34" stroke="#3a2618" stroke-width="3" stroke-linejoin="round"/>
+      </g>
+      <g class="drift" fill="none" stroke="#d6f0fd" stroke-width="3.5" stroke-linecap="round" opacity=".9">
+        <path d="M150 536q10-8 20 0t20 0M340 510q10-8 20 0t20 0M520 530q10-8 20 0t20 0M640 500q10-8 20 0t20 0M40 560q10-8 20 0t20 0M420 570q10-8 20 0t20 0"/>
+      </g>
+    </svg>
+  </div>
+  <div class="ui end-ui">
+    <h2 class="end-title outline">강화도에 도착하였습니다.</h2>
+    <button type="button" class="btn gold" id="btn-restart-win">처음부터 다시</button>
+  </div>
+</section>
+
+<!-- ====================== 6. 실패 화면 ====================== -->
+<section class="screen" id="scr-fail" aria-label="게임 실패">
+  <div class="bg">
+    <svg class="scene" viewBox="0 0 800 600" aria-hidden="true">
+      <rect x="-1600" y="-2600" width="4000" height="3200" fill="url(#g-night)"/>
+      <circle cx="140" cy="170" r="34" fill="#f1d9a0" opacity=".45"/>
+      <ellipse cx="400" cy="416" rx="620" ry="80" fill="#ff7a3a" opacity=".28"/>
+      <path d="M-700 420V330Q-560 250 -430 330Q-330 230 -200 320Q-90 220 30 310Q130 230 240 320Q340 240 450 325Q560 250 660 330Q770 240 890 320Q1000 250 1120 330Q1260 240 1500 330V420Z" fill="#2c1b2f"/>
+      <g fill="#5a4652" class="smoke"><ellipse cx="120" cy="250" rx="46" ry="26"/><ellipse cx="160" cy="210" rx="36" ry="22"/><ellipse cx="96" cy="190" rx="28" ry="18"/></g>
+      <g fill="#5a4652" class="smoke"><ellipse cx="640" cy="280" rx="40" ry="22"/><ellipse cx="672" cy="246" rx="30" ry="18"/></g>
+      <!-- 무너진 성 -->
+      <path d="M-700 452V338H60V316H96V338H132V352H170V378H210V410H250V452Z" fill="#17101a"/>
+      <path d="M-700 331H50" stroke="#17101a" stroke-width="24" stroke-dasharray="26 16"/>
+      <use href="#s-flame" class="flick" x="90" y="264" width="46" height="69"/>
+      <use href="#s-flame" class="flick" x="-30" y="268" width="40" height="60"/>
+      <use href="#s-flame" class="flick" x="176" y="330" width="34" height="51"/>
+      <rect x="-1600" y="410" width="4000" height="1400" fill="#2a1c22"/>
+      <path d="M-1600 474Q400 446 2400 474V548Q400 512 -1600 548Z" fill="#372529"/>
+      <!-- 몽골군 그림자 -->
+      <g opacity=".3">
+        <use href="#s-flag" x="742" y="290" width="40" height="92" color="#f3e6cc"/>
+        <g transform="translate(830 340) scale(-1 1)"><use href="#s-cavalry" width="136" height="138"/></g>
+        <g transform="translate(720 366) scale(-1 1)"><use href="#s-cavalry" width="160" height="162"/></g>
+        <g transform="translate(980 356) scale(-1 1)"><use href="#s-cavalry" width="150" height="152"/></g>
+      </g>
+      <!-- 쓰러진 깃발과 투구 -->
+      <g stroke="#120c14" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M420 548L462 430" stroke-width="6"/>
+        <path d="M462 430L520 440L498 458L512 478L450 466Z" fill="#33507a"/>
+        <path d="M250 540Q250 500 286 500Q322 500 322 540Z" fill="#59626f"/>
+        <rect x="244" y="534" width="84" height="11" rx="5.5" fill="#434b57"/>
+        <path d="M286 500Q276 488 268 496" fill="none" stroke="#8f2f24" stroke-width="4"/>
+        <path d="M340 566L400 520M408 514L432 496" stroke="#6b4a2c" stroke-width="5"/>
+        <path d="M560 548L574 498M610 560L616 512M190 556L176 512" stroke="#6b4a2c" stroke-width="4"/>
+        <path d="M569 500L574 498L580 502M611 514L616 512L622 515M171 515L176 512L182 514" fill="none" stroke="#8f2f24" stroke-width="4"/>
+      </g>
+    </svg>
+  </div>
+  <div class="ui end-ui">
+    <h2 class="end-title outline">안타깝네요</h2>
+    <p class="panel" id="fail-cause" role="status" style="margin:0"></p>
+    <button type="button" class="btn red" id="btn-restart-fail">처음부터 다시</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 게임 설정 ---------- */
+  // 게이지 구간: 화면에 그리는 비율과 판정에 쓰는 비율이 이 표 하나에서 나온다.
+  var SEGMENTS = [
+    { key: 'red',    label: '빨강', pct: 6 },
+    { key: 'yellow', label: '노랑', pct: 14 },
+    { key: 'green',  label: '초록', pct: 50 },
+    { key: 'pink',   label: '핑크', pct: 6 },
+    { key: 'yellow', label: '노랑', pct: 18 },
+    { key: 'red',    label: '빨강', pct: 6 }
+  ];
+  var TOTAL = SEGMENTS.reduce(function (sum, s) { return sum + s.pct; }, 0);
+  var INIT_LIVES = 3;
+  var INIT_MONGOLS = 10;
+  var SWEEP_MS = 1800;   // 삼각형이 게이지 끝에서 끝까지 가는 시간
+  var RESULT_MS = 1500;  // 결과 메시지를 보여 주는 시간
+  var MOVE_MS = 2000;    // "수도를 강화도로 옮깁니다" 안내 시간
+  var KING_MS = 1500;    // "왕이 전사했습니다" 안내 시간
+  var READY_MS = 400;    // 활쏘기 화면이 뜬 뒤 삼각형이 움직이기까지
+
+  var MSG = {
+    red: '몽골 장군 살리타의 화살에 맞아 전사했습니다.',
+    yellow: '부상을 입었습니다.',
+    green: '몽골군을 잡았습니다.',
+    pink: '몽골군 대장 살리타를 전사시켰습니다.',
+    king: '고려의 왕이 전사했습니다.',
+    allDone: '몽골군을 모두 물리쳤습니다! 이제 배를 타고 강화도로 가요.',
+    flee: '대장을 잃은 몽골군이 도망갑니다!',
+    sunk: '몽골군의 공격으로 우리 배가 가라앉았습니다.',
+    move: '수도를 강화도로 옮깁니다.',
+    noLives: '부상을 입어 목숨이 모두 없어졌습니다.'
+  };
+
+  /* ---------- 요소 ---------- */
+  function $(id) { return document.getElementById(id); }
+  var screens = { start: $('scr-start'), c1: $('scr-c1'), c2: $('scr-c2'), arch: $('scr-arch'), boat: $('scr-boat'), win: $('scr-win'), fail: $('scr-fail') };
+  var gauge = $('gauge'), track = $('track'), marker = $('marker');
+  var stopBtn = $('btn-stop'), archSvg = $('arch-svg'), archMsg = $('arch-msg');
+  var heartsEl = $('hearts'), mongolEl = $('mongol-count');
+  var HEART = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+  /* ---------- 몽골군 10명 ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var squadEl = $('m-squad');
+  var squad = [];   // 잡히는 순서(앞줄 먼저)
+  (function buildSquad() {
+    var back = [], front = [];
+    [160, 182, 204, 226, 248].forEach(function (x) { back.push({ x: x, y: 222, w: 32, h: 45 }); });
+    [150, 172, 194, 216, 238].forEach(function (x) { front.push({ x: x, y: 236, w: 38, h: 53 }); });
+    function make(d) {
+      var g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'ms');
+      var u = document.createElementNS(SVGNS, 'use');
+      u.setAttribute('href', '#s-mongol-sword');
+      ['x', 'y'].forEach(function (k) { u.setAttribute(k, d[k]); });
+      u.setAttribute('width', d.w); u.setAttribute('height', d.h);
+      g.appendChild(u); squadEl.appendChild(g);
+      d.el = g; return d;
+    }
+    back.forEach(make); front.forEach(make);       // 뒷줄을 먼저 그려 앞줄이 위에 보이게
+    squad = front.slice().reverse().concat(back.slice().reverse());
+  })();
+  function resetSquad() {
+    squad.forEach(function (d) { d.el.setAttribute('class', 'ms'); d.el.style.removeProperty('--d'); });
+  }
+
+  /* ---------- 상태 ---------- */
+  var st = { screen: 'start', lives: INIT_LIVES, mongols: INIT_MONGOLS, pos: 0, locked: true, ended: false, busy: false };
+  var timers = [];
+  var rafId = 0, lastTime = 0, elapsed = 0, trackH = 0;
+
+  function later(fn, ms) {
+    var id = setTimeout(function () {
+      timers.splice(timers.indexOf(id), 1);
+      fn();
+    }, ms);
+    timers.push(id);
+  }
+  function clearTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function show(name) {
+    Object.keys(screens).forEach(function (key) {
+      screens[key].classList.toggle('on', key === name);
+    });
+    st.screen = name;
+  }
+
+  /* ---------- 게이지 그리기 ---------- */
+  var segEls = SEGMENTS.map(function (s) {
+    var el = document.createElement('div');
+    el.className = 'seg seg-' + s.key;
+    el.setAttribute('data-key', s.key);
+    var label = document.createElement('span');
+    label.textContent = s.label;
+    el.appendChild(label);
+    gauge.appendChild(el);
+    return el;
+  });
+
+  // 구간 경계(px). 게이지를 그릴 때와 판정할 때 이 값 하나를 같이 쓴다.
+  var bounds = [];
+  function layoutGauge() {
+    trackH = gauge.getBoundingClientRect().height;
+    var acc = 0, prev = 0;
+    bounds = SEGMENTS.map(function (s, i) {
+      acc += s.pct;
+      var edge = i === SEGMENTS.length - 1 ? trackH : Math.round(trackH * acc / TOTAL);
+      segEls[i].style.height = (edge - prev) + 'px';
+      prev = edge;
+      return edge;
+    });
+  }
+
+  // 삼각형 중앙의 위치(0~1)가 어느 구간인지 찾는다.
+  function segmentAt(pos) {
+    var y = pos * trackH;
+    for (var i = 0; i < bounds.length; i++) {
+      if (y < bounds[i]) return SEGMENTS[i];
+    }
+    return SEGMENTS[SEGMENTS.length - 1];
+  }
+
+  function placeMarker() {
+    marker.style.transform = 'translate3d(0,' + (st.pos * trackH).toFixed(2) + 'px,0)';
+  }
+
+  function measure() {
+    layoutGauge();
+    segEls.forEach(function (el) {
+      var label = el.firstChild;
+      var size = parseFloat(getComputedStyle(el).fontSize) || 12;
+      label.classList.toggle('small', el.clientHeight < size * 1.35);
+    });
+    placeMarker();
+  }
+
+  /* ---------- 삼각형 움직임 ---------- */
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+  function tick(now) {
+    rafId = requestAnimationFrame(tick);
+    var dt = now - lastTime;
+    lastTime = now;
+    if (dt < 0) dt = 0;
+    if (dt > 50) dt = 50;           // 탭을 잠깐 떠났다 와도 튀지 않게
+    elapsed += dt;
+    var m = (elapsed / SWEEP_MS) % 2;
+    st.pos = m <= 1 ? m : 2 - m;   // 위 → 아래 → 위 왕복
+    placeMarker();
+  }
+  function startLoop() {
+    stopLoop();
+    elapsed = 0;
+    st.pos = 0;
+    placeMarker();
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ---------- 활쏘기 ---------- */
+  function renderHud() {
+    var html = '';
+    for (var i = 0; i < INIT_LIVES; i++) {
+      html += i < st.lives ? HEART : HEART.replace('class="heart"', 'class="heart lost"');
+    }
+    heartsEl.innerHTML = html;
+    heartsEl.setAttribute('aria-label', '목숨 ' + st.lives + '개');
+    mongolEl.textContent = st.mongols;
+  }
+
+  function clearShot() {
+    archSvg.classList.remove('shot', 'hurt', 'boss');
+    archSvg.style.removeProperty('--ang');
+    archSvg.style.removeProperty('--dist');
+    archMsg.hidden = true;
+  }
+
+  function beginAttempt() {
+    if (st.screen !== 'arch' || st.ended) return;
+    clearShot();
+    measure();
+    st.locked = false;
+    stopBtn.disabled = false;
+    startLoop();
+  }
+
+  function startArchery() {
+    st.lives = INIT_LIVES;
+    st.mongols = INIT_MONGOLS;
+    st.ended = false;
+    st.locked = true;
+    st.pos = 0;
+    stopBtn.disabled = true;
+    resetSquad();
+    renderHud();
+    clearShot();
+    show('arch');
+    measure();
+    later(beginAttempt, READY_MS);
+  }
+
+  function onStop() {
+    if (st.screen !== 'arch' || st.locked || st.ended) return;
+    st.locked = true;
+    stopLoop();
+    stopBtn.disabled = true;
+
+    var key = segmentAt(st.pos).key;
+    var end = null, cause = '';
+
+    if (key === 'red') {
+      st.lives = 0;
+      end = 'fail';
+      cause = MSG.red;
+    } else if (key === 'yellow') {
+      st.lives = Math.max(0, st.lives - 1);
+      if (st.lives === 0) { end = 'fail'; cause = MSG.noLives; }
+    } else if (key === 'green') {
+      var target = squad[INIT_MONGOLS - st.mongols];
+      st.mongols = Math.max(0, st.mongols - 1);
+      if (st.mongols === 0) end = 'win';
+    } else {
+      st.mongols = 0;
+      end = 'win';
+    }
+    if (end) st.ended = true;
+
+    renderHud();
+    archMsg.textContent = MSG[key];
+    archMsg.className = 'panel arch-msg ' + key;
+    archMsg.hidden = false;
+
+    // 화살 발사 애니메이션
+    if (key === 'pink') {
+      archSvg.style.setProperty('--ang', '-24.4deg');
+      archSvg.style.setProperty('--dist', '200px');
+    } else if (key === 'green' && target) {
+      var dx = target.x + target.w / 2 - 110.4, dy = target.y + target.h * 0.45 - 287.4;
+      archSvg.style.setProperty('--ang', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg');
+      archSvg.style.setProperty('--dist', Math.max(40, Math.hypot(dx, dy) - 14).toFixed(0) + 'px');
+    }
+    void archSvg.getBoundingClientRect();
+    archSvg.classList.add('shot');
+    if (key === 'green' && target) target.el.setAttribute('class', 'ms die');
+    if (key === 'pink') archSvg.classList.add('boss');
+
+    if (key === 'pink') {
+      // 살리타가 쓰러진 뒤 남은 군사가 도망간다
+      later(function () {
+        archMsg.textContent = MSG.flee;
+        archMsg.className = 'panel arch-msg pink';
+        squad.forEach(function (d, i) {
+          if (d.el.getAttribute('class') === 'ms') {
+            d.el.style.setProperty('--d', (i % 5) * 0.08 + 's');
+            d.el.setAttribute('class', 'ms flee');
+          }
+        });
+        later(archeryWon, 1700);
+      }, 1700);
+      return;
+    }
+    if (key === 'red' || key === 'yellow') archSvg.classList.add('hurt');
+
+    later(function () {
+      if (end === 'win') archeryWon();
+      else if (end === 'fail') showFail(cause);
+      else beginAttempt();
+    }, RESULT_MS);
+  }
+
+  function archeryWon() {
+    archMsg.textContent = MSG.allDone;
+    archMsg.className = 'panel arch-msg green';
+    archMsg.hidden = false;
+    later(startBoat, 1800);
+  }
+
+  /* ====================== 배 운전 게임 ====================== */
+  var cv = $('boat-cv'), ctx = cv.getContext('2d');
+  var joyEl = $('joy'), knob = $('knob'), shieldBtn = $('btn-shield');
+  var boatMsg = $('boat-msg'), boatIntro = $('boat-intro');
+  var BOAT_SEC = 40;          // 강화도까지 걸리는 시간(초)
+  var BOAT_LIVES = 3;
+  var bt = {};
+  var boatRaf = 0, boatLast = 0, msgTimer = 0;
+  var joyId = null, joyX = 0, keyL = false, keyR = false, keyShield = false;
+  var shieldIds = {};
+  var W = 0, H = 0, DPR = 1;
+
+  function boatReset() {
+    bt = { running: false, done: false, lives: BOAT_LIVES, t: 0, px: 0.5, tilt: 0, inv: 0, shake: 0,
+           enemies: [], arrows: [], splashes: [], spawn: 2.8, waves: [] };
+    for (var i = 0; i < 36; i++) bt.waves.push({ x: Math.random(), d: Math.random() });
+    joyId = null; joyX = 0; keyL = keyR = keyShield = false; shieldIds = {};
+    knob.style.transform = '';
+    shieldBtn.classList.remove('on', 'alert');
+    boatMsg.hidden = true;
+    $('boat-prog').style.width = '0%';
+    renderBoatHearts();
+  }
+  function renderBoatHearts() {
+    var html = '';
+    for (var i = 0; i < BOAT_LIVES; i++) html += i < bt.lives ? HEART : HEART.replace('class="heart"', 'class="heart lost"');
+    $('boat-hearts').innerHTML = html;
+  }
+  function boatSay(text, tone, ms) {
+    boatMsg.textContent = text;
+    boatMsg.className = 'panel notice boat-msg ' + (tone || '');
+    boatMsg.hidden = false;
+    clearTimeout(msgTimer);
+    if (ms) msgTimer = setTimeout(function () { boatMsg.hidden = true; }, ms);
+  }
+  function resizeBoat() {
+    var r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (st.screen === 'boat') drawBoat();
+  }
+  function startBoat() {
+    if (st.screen !== 'arch') return;
+    clearShot();
+    boatReset();
+    show('boat');
+    boatIntro.hidden = false;
+    resizeBoat();
+    drawBoat();
+  }
+  function sail() {
+    if (st.screen !== 'boat' || bt.running || bt.done) return;
+    boatIntro.hidden = true;
+    bt.running = true;
+    boatLast = performance.now();
+    boatRaf = requestAnimationFrame(boatTick);
+  }
+  function stopBoat() {
+    if (boatRaf) { cancelAnimationFrame(boatRaf); boatRaf = 0; }
+    clearTimeout(msgTimer);
+    if (bt) bt.running = false;
+  }
+  function shieldOn() { return keyShield || Object.keys(shieldIds).length > 0; }
+
+  // 화면 깊이: 0(수평선) ~ 1(맨 앞)
+  function horizon() { return H * 0.24; }
+  function yAt(d) { return horizon() + (H - horizon()) * d; }
+  function scaleAt(d) { return 0.3 + 0.8 * d; }
+  function boatW() { return Math.min(W * 0.22, H * 0.16, 150); }
+  function playerY() { return H * 0.66; }
+
+  function boatTick(now) {
+    boatRaf = requestAnimationFrame(boatTick);
+    var dt = (now - boatLast) / 1000; boatLast = now;
+    if (dt > 0.05) dt = 0.05; if (dt < 0) dt = 0;
+    updateBoat(dt);
+    drawBoat();
+  }
+
+  function updateBoat(dt) {
+    if (!bt.running) return;
+    bt.t += dt;
+    var prog = Math.min(1, bt.t / BOAT_SEC);
+    $('boat-prog').style.width = (prog * 100).toFixed(1) + '%';
+
+    // 조종: 자동 전진 + 좌우 방향만 조절
+    var steer = joyX + (keyR ? 1 : 0) - (keyL ? 1 : 0);
+    steer = Math.max(-1, Math.min(1, steer));
+    var half = boatW() * 0.5 / W;
+    bt.px = Math.max(half, Math.min(1 - half, bt.px + steer * 0.55 * dt));
+    bt.tilt += (steer * 0.2 - bt.tilt) * Math.min(1, dt * 8);
+    if (bt.inv > 0) bt.inv -= dt;
+    if (bt.shake > 0) bt.shake -= dt;
+
+    var shield = shieldOn();
+    shieldBtn.classList.toggle('on', shield);
+
+    bt.waves.forEach(function (w) { w.d += dt * 0.32 * (0.4 + w.d); if (w.d > 1.05) { w.d = 0; w.x = Math.random(); } });
+
+    // 몽골 배 등장 (끝나기 직전에는 더 나오지 않음)
+    bt.spawn -= dt;
+    if (bt.spawn <= 0 && prog < 0.88) {
+      var gap = 2.8 - prog * 0.9;
+      bt.spawn = gap + Math.random() * 0.6;
+      var x = 0.12 + Math.random() * 0.76;
+      if (Math.abs(x - bt.px) < 0.1 && Math.random() < 0.5) x = bt.px + (x < bt.px ? -0.18 : 0.18);
+      bt.enemies.push({ x: Math.max(0.1, Math.min(0.9, x)), d: 0, fired: false, hit: false, sink: 0 });
+    }
+
+    var py = playerY(), bw = boatW(), pxx = bt.px * W;
+    bt.enemies.forEach(function (e) {
+      e.d += dt * (0.1 + 0.32 * e.d);
+      if (e.hit) { e.sink += dt; return; }
+      if (e.d < 0.5) e.x += Math.sign(bt.px - e.x) * Math.min(Math.abs(bt.px - e.x), 0.03 * dt);
+      // 화살 발사
+      if (!e.fired && e.d > 0.2) {
+        e.fired = true;
+        var s = scaleAt(e.d), B = shipW() * s, n = 1 + Math.floor(Math.random() * 3);
+        for (var k = 0; k < n; k++) {
+          bt.arrows.push({ sx: e.x * W + (k - (n - 1) / 2) * B * 0.18, sy: yAt(e.d) - B * 0.5, tx: pxx, ty: py - bw * 0.55, t: -k * 0.22, dur: 1.6 });
+        }
+      }
+      // 충돌
+      var es = scaleAt(e.d), EB = shipW() * es, ey = yAt(e.d);
+      if (Math.abs(e.x * W - pxx) < EB * 0.4 + bw * 0.3 && Math.abs(ey - py) < EB * 0.18 + bw * 0.45) {
+        e.hit = true;
+        bt.splashes.push({ x: (e.x * W + pxx) / 2, y: (ey + py) / 2, t: 0, big: true });
+        if (bt.inv <= 0) damage('몽골 배와 부딪혔어요!');
+      }
+    });
+    bt.enemies = bt.enemies.filter(function (e) { return yAt(e.d) < H + 200 && e.sink < 0.8; });
+
+    var incoming = false;
+    bt.arrows.forEach(function (a) {
+      a.t += dt / a.dur;
+      a.tx += (bt.px * W - a.tx) * Math.min(1, dt * 4);   // 화살이 우리 배를 따라온다 → 방패로 막아야 함
+      if (a.t < 1) { incoming = true; return; }
+      var near = Math.abs(a.tx - bt.px * W) < bw * 0.8;
+      if (near && shield) {
+        a.blocked = true;
+        bt.splashes.push({ x: a.tx, y: a.ty, t: 0, block: true });
+        boatSay('방패로 막았어요!', 'good', 700);
+      } else if (near && bt.inv <= 0) {
+        damage('화살에 맞았어요!');
+      } else if (!near) {
+        bt.splashes.push({ x: a.tx, y: a.ty + bw * 0.4, t: 0 });
+      }
+      a.done = true;
+    });
+    bt.arrows = bt.arrows.filter(function (a) { return !a.done; });
+    shieldBtn.classList.toggle('alert', incoming && !shield);
+
+    bt.splashes.forEach(function (sp) { sp.t += dt; });
+    bt.splashes = bt.splashes.filter(function (sp) { return sp.t < 0.7; });
+
+    if (bt.lives <= 0 && !bt.done) {
+      bt.done = true; bt.running = false;
+      later(function () { stopBoat(); showFail(MSG.sunk); }, 1100);
+    } else if (prog >= 1 && !bt.done) {
+      bt.done = true;
+      bt.arrows = [];
+      shieldBtn.classList.remove('alert');
+      boatSay('강화도에 도착하였습니다.', 'good');
+      later(function () { stopBoat(); show('win'); }, 2200);
+    }
+  }
+  function damage(text) {
+    bt.lives = Math.max(0, bt.lives - 1);
+    bt.inv = 1.6; bt.shake = 0.35;
+    renderBoatHearts();
+    boatSay(text, 'bad', 1000);
+  }
+  function shipW() { return Math.min(W * 0.42, H * 0.34, 280); }
+
+  /* ----- 그리기 ----- */
+  var INK = '#3a2618';
+  // 시작 화면의 성(기와지붕 포함)을 그림 한 장으로 만들어 섬 위에 올린다
+  var PALACE_W = 210, PALACE_H = 236, palaceImg = null;
+  (function () {
+    var pat = document.getElementById('p-giwa').outerHTML, roof = document.getElementById('s-roof').outerHTML;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 216 ' + PALACE_W + ' ' + PALACE_H + '" width="420" height="472"><defs>' + pat + roof + '</defs>' +
+      '<g stroke="#3a2618" stroke-width="3" stroke-linejoin="round">' +
+      '<rect x="30" y="302" width="150" height="148" fill="#bdb5a2"/>' +
+      '<path d="M75 450V402Q105 360 135 402V450Z" fill="#6b4226"/><path d="M105 374V450" fill="none"/>' +
+      '<rect x="46" y="264" width="118" height="38" fill="#f3e6c8"/>' +
+      '<rect x="46" y="264" width="11" height="38" fill="#d5402f"/><rect x="99" y="264" width="11" height="38" fill="#d5402f"/><rect x="153" y="264" width="11" height="38" fill="#d5402f"/>' +
+      '</g><use href="#s-roof" x="6" y="220" width="198" height="54"/>' +
+      '<path d="M44 330h30M136 346h30M50 420h24M140 410h26" stroke="#a79f8c" stroke-width="3" stroke-linecap="round"/></svg>';
+    palaceImg = new Image();
+    palaceImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  })();
+  function poly(pts, fill, lw) {
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+    for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = lw || 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  function drawBoat() {
+    if (!W) return;
+    var hz = horizon(), prog = Math.min(1, bt.t / BOAT_SEC);
+    ctx.save();
+    if (bt.shake > 0) ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 6);
+    // 하늘
+    var g = ctx.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, '#79c6f3'); g.addColorStop(1, '#d2eefc');
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, hz + 12);
+    cloud(W * 0.15, hz * 0.35, 1); cloud(W * 0.75, hz * 0.25, 0.8);
+    // 먼 산
+    ctx.fillStyle = '#5f9e6e';
+    ctx.beginPath(); ctx.moveTo(-10, hz); ctx.quadraticCurveTo(W * 0.08, hz - H * 0.07, W * 0.2, hz);
+    ctx.moveTo(W * 0.8, hz); ctx.quadraticCurveTo(W * 0.93, hz - H * 0.08, W + 10, hz); ctx.fill();
+    // 강화도 (가까워질수록 커짐)
+    if (prog > 0.5) {
+      var k = (prog - 0.5) / 0.5, iw = W * (0.08 + 0.5 * k), ih = H * (0.03 + 0.12 * k);
+      ctx.fillStyle = '#7fc06a'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(W / 2 - iw / 2, hz + 2);
+      ctx.quadraticCurveTo(W / 2 - iw * 0.2, hz - ih * 1.4, W / 2, hz - ih);
+      ctx.quadraticCurveTo(W / 2 + iw * 0.25, hz - ih * 1.3, W / 2 + iw / 2, hz + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (palaceImg && palaceImg.complete && palaceImg.naturalWidth) {
+        var ph = Math.min(iw * 0.32 * PALACE_H / PALACE_W, Math.max(24, hz * 0.62)), pw = ph * PALACE_W / PALACE_H;
+        ctx.drawImage(palaceImg, W / 2 - pw / 2, hz - ph * 0.98, pw, ph);
+      }
+      if (k > 0.3) {
+        ctx.fillStyle = '#fbf1d8'; ctx.font = '900 ' + Math.round(10 + 10 * k) + 'px sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeText('강화도', W / 2 - iw * 0.27, hz - 6); ctx.fillText('강화도', W / 2 - iw * 0.27, hz - 6);
+      }
+    }
+    // 바다
+    g = ctx.createLinearGradient(0, hz, 0, H);
+    g.addColorStop(0, '#52b4e6'); g.addColorStop(1, '#1f6fb0');
+    ctx.fillStyle = g; ctx.fillRect(-10, hz, W + 20, H - hz + 10);
+    ctx.strokeStyle = 'rgba(214,240,253,.85)'; ctx.lineCap = 'round';
+    bt.waves.forEach(function (w) {
+      var s = scaleAt(w.d), y = yAt(w.d), x = w.x * W, r = 10 * s;
+      ctx.lineWidth = 2 + 2 * s;
+      ctx.beginPath(); ctx.arc(x - r, y, r, Math.PI * 1.15, Math.PI * 1.85); ctx.arc(x + r, y, r, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    });
+    // 몽골 배 (멀리 있는 것부터)
+    bt.enemies.slice().sort(function (a, b) { return a.d - b.d; }).forEach(drawEnemy);
+    // 우리 배
+    drawPlayer();
+    // 화살
+    bt.arrows.forEach(function (a) {
+      if (a.t < 0) return;
+      var t = a.t, x = a.sx + (a.tx - a.sx) * t, y = a.sy + (a.ty - a.sy) * t - Math.sin(t * Math.PI) * H * 0.08;
+      var t2 = Math.min(1, t + 0.03), x2 = a.sx + (a.tx - a.sx) * t2, y2 = a.sy + (a.ty - a.sy) * t2 - Math.sin(t2 * Math.PI) * H * 0.08;
+      var ang = Math.atan2(y2 - y, x2 - x), k = Math.max(1, boatW() / 70) * (0.8 + 0.7 * t), L = 34 * k;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.strokeStyle = INK; ctx.lineWidth = 6 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(0, 0); ctx.stroke();
+      ctx.strokeStyle = '#a66a2e'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(0, 0); ctx.stroke();
+      poly([10 * k, 0, -4 * k, -7 * k, -4 * k, 7 * k], '#e6edf3', 2.5);
+      ctx.strokeStyle = '#d5402f'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.moveTo(-L - 6 * k, -7 * k); ctx.lineTo(-L + 4 * k, 0); ctx.lineTo(-L - 6 * k, 7 * k); ctx.stroke();
+      ctx.restore();
+    });
+    // 물보라·막기 효과
+    bt.splashes.forEach(function (sp) {
+      var k = sp.t / 0.7, r = (sp.big ? 46 : 22) * (0.4 + k);
+      ctx.globalAlpha = 1 - k;
+      if (sp.block) {
+        ctx.fillStyle = '#ffe27a';
+        for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; ctx.beginPath(); ctx.arc(sp.x + Math.cos(a) * r, sp.y + Math.sin(a) * r, 4, 0, 7); ctx.fill(); }
+      } else {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(sp.x, sp.y, r, r * 0.4, 0, 0, 7); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sp.x, sp.y - r * 0.5, 5, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    });
+    ctx.restore();
+  }
+  function cloud(x, y, s) {
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.ellipse(x, y, 40 * s, 14 * s, 0, 0, 7); ctx.ellipse(x + 26 * s, y - 8 * s, 28 * s, 16 * s, 0, 0, 7); ctx.fill();
+  }
+  function drawEnemy(e) {
+    var s = scaleAt(e.d), B = shipW() * s, x = e.x * W, y = yAt(e.d) + e.sink * B * 0.6;
+    ctx.save(); ctx.translate(x, y);
+    if (e.hit) { ctx.globalAlpha = Math.max(0, 1 - e.sink / 0.8); ctx.rotate(e.sink * 0.6); }
+    var lw = Math.max(1.5, 3 * s);
+    // 돛대·깃발
+    ctx.strokeStyle = INK; ctx.lineWidth = lw * 1.6; ctx.beginPath(); ctx.moveTo(0, -B * 0.42); ctx.lineTo(0, -B * 0.95); ctx.stroke();
+    poly([0, -B * 0.95, B * 0.26, -B * 0.88, 0, -B * 0.74], '#f4c542', lw);
+    ctx.fillStyle = '#d5402f'; ctx.beginPath(); ctx.arc(B * 0.08, -B * 0.86, B * 0.035, 0, 7); ctx.fill();
+    // 망루 위 병사
+    for (var i = -1; i <= 1; i++) {
+      var hx = i * B * 0.17, hy = -B * 0.5, hr = B * 0.055;
+      ctx.fillStyle = '#f6d3a8'; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fill(); ctx.lineWidth = lw * 0.7; ctx.stroke();
+      poly([hx - hr * 1.1, hy - hr * 0.3, hx, hy - hr * 1.9, hx + hr * 1.1, hy - hr * 0.3], '#b5352b', lw * 0.7);
+    }
+    // 붉은 망루
+    poly([-B * 0.3, -B * 0.42, B * 0.3, -B * 0.42, B * 0.3, -B * 0.1, -B * 0.3, -B * 0.1], '#d5402f', lw);
+    ctx.fillStyle = '#d5402f';
+    for (var j = 0; j < 5; j++) { var cx = -B * 0.3 + j * B * 0.135; ctx.fillRect(cx, -B * 0.49, B * 0.07, B * 0.08); ctx.lineWidth = lw * 0.7; ctx.strokeRect(cx, -B * 0.49, B * 0.07, B * 0.08); }
+    ctx.fillStyle = '#5a2a20';
+    for (j = -1; j <= 1; j++) ctx.fillRect(j * B * 0.16 - B * 0.03, -B * 0.32, B * 0.06, B * 0.08);
+    // 배 몸통
+    poly([-B * 0.5, -B * 0.14, B * 0.5, -B * 0.14, B * 0.38, B * 0.1, -B * 0.38, B * 0.1], '#8a4a2a', lw);
+    ctx.strokeStyle = '#5c3018'; ctx.lineWidth = lw * 0.6;
+    ctx.beginPath(); ctx.moveTo(-B * 0.45, -B * 0.05); ctx.lineTo(B * 0.45, -B * 0.05); ctx.moveTo(-B * 0.41, B * 0.03); ctx.lineTo(B * 0.41, B * 0.03); ctx.stroke();
+    // 노
+    ctx.strokeStyle = INK; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(-B * 0.46, -B * 0.06); ctx.lineTo(-B * 0.66, B * 0.08); ctx.moveTo(B * 0.46, -B * 0.06); ctx.lineTo(B * 0.66, B * 0.08); ctx.stroke();
+    ctx.restore();
+  }
+  function drawPlayer() {
+    var w = boatW(), h = w * 1.5, x = bt.px * W, y = playerY();
+    if (bt.inv > 0 && Math.floor(bt.inv * 10) % 2 === 0) ctx.globalAlpha = 0.45;
+    // 물결 자국
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.moveTo(x - w * 0.42, y + h * 0.3); ctx.quadraticCurveTo(x, y + h * 0.9, x + w * 0.42, y + h * 0.3);
+    ctx.quadraticCurveTo(x, y + h * 0.55, x - w * 0.42, y + h * 0.3); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(bt.tilt);
+    // 몸통
+    poly([-w * 0.5, -h * 0.02, w * 0.5, -h * 0.02, w * 0.36, h * 0.4, -w * 0.36, h * 0.4], '#8a4a2a', 3);
+    ctx.strokeStyle = '#5c3018'; ctx.lineWidth = 2;
+    for (var i = 1; i < 4; i++) { var yy = h * 0.1 * i, k = 0.5 - 0.035 * i; ctx.beginPath(); ctx.moveTo(-w * k, yy); ctx.lineTo(w * k, yy); ctx.stroke(); }
+    poly([-w * 0.05, h * 0.25, w * 0.05, h * 0.25, w * 0.05, h * 0.45, -w * 0.05, h * 0.45], '#6b3a1c', 2);
+    // 난간
+    poly([-w * 0.52, -h * 0.12, w * 0.52, -h * 0.12, w * 0.5, -h * 0.02, -w * 0.5, -h * 0.02], '#c0612f', 2.5);
+    ctx.strokeStyle = '#7a3a1a'; ctx.lineWidth = 1.5;
+    for (i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * w * 0.11, -h * 0.11); ctx.lineTo(i * w * 0.11 + w * 0.05, -h * 0.03); ctx.stroke(); }
+    // 돛대와 돛
+    poly([-w * 0.035, -h * 0.98, w * 0.035, -h * 0.98, w * 0.035, -h * 0.1, -w * 0.035, -h * 0.1], '#6b3a1c', 2);
+    poly([-w * 0.33, -h * 0.9, w * 0.33, -h * 0.9, w * 0.36, -h * 0.28, -w * 0.36, -h * 0.28], '#e6cf98', 2.5);
+    ctx.strokeStyle = '#7a4c2a'; ctx.lineWidth = 2.5;
+    for (i = 1; i < 6; i++) { var sy = -h * 0.9 + h * 0.62 * i / 6; ctx.beginPath(); ctx.moveTo(-w * 0.34, sy); ctx.lineTo(w * 0.34, sy); ctx.stroke(); }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    // 방패
+    if (shieldOn()) {
+      var sx = x, sy2 = y - h * 0.62, r = w * 0.42;
+      ctx.fillStyle = 'rgba(255,226,122,.35)'; ctx.beginPath(); ctx.arc(sx, sy2, r * 1.35, 0, 7); ctx.fill();
+      ctx.fillStyle = '#8a5a34'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(sx, sy2, r, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#e2a93b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(sx, sy2, r * 0.85, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#d5d9df'; ctx.beginPath(); ctx.arc(sx, sy2, r * 0.3, 0, 7); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    }
+  }
+
+  /* ----- 조이스틱 (멀티 터치: 손가락마다 pointerId로 구분) ----- */
+  function joyMove(e) {
+    var r = joyEl.getBoundingClientRect(), R = r.width * 0.32;
+    var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    var len = Math.hypot(dx, dy);
+    if (len > R) { dx *= R / len; dy *= R / len; }
+    knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+    var v = dx / R;
+    joyX = Math.abs(v) < 0.12 ? 0 : v;
+  }
+  function joyEnd(e) {
+    if (e.pointerId !== joyId) return;
+    joyId = null; joyX = 0; knob.style.transform = '';
+  }
+  joyEl.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (joyId !== null) return;
+    joyId = e.pointerId;
+    try { joyEl.setPointerCapture(e.pointerId); } catch (err) {}
+    joyMove(e);
+  });
+  joyEl.addEventListener('pointermove', function (e) { if (e.pointerId === joyId) joyMove(e); });
+  joyEl.addEventListener('pointerup', joyEnd);
+  joyEl.addEventListener('pointercancel', joyEnd);
+  joyEl.addEventListener('lostpointercapture', joyEnd);
+
+  /* ----- 방패 버튼 ----- */
+  function shieldEnd(e) { delete shieldIds[e.pointerId]; shieldBtn.classList.toggle('on', shieldOn()); }
+  shieldBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    shieldIds[e.pointerId] = true;
+    try { shieldBtn.setPointerCapture(e.pointerId); } catch (err) {}
+    shieldBtn.classList.add('on');
+  });
+  shieldBtn.addEventListener('pointerup', shieldEnd);
+  shieldBtn.addEventListener('pointercancel', shieldEnd);
+  shieldBtn.addEventListener('lostpointercapture', shieldEnd);
+  [joyEl, shieldBtn, cv].forEach(function (el) {
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  /* ----- 키보드 (PC) ----- */
+  function key(e, down) {
+    if (st.screen !== 'boat') return;
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') keyL = down;
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') keyR = down;
+    else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') keyShield = down;
+    else if (k === 'Enter' && down && !bt.running && !bt.done) { sail(); }
+    else return;
+    e.preventDefault();
+  }
+  window.addEventListener('keydown', function (e) { key(e, true); });
+  window.addEventListener('keyup', function (e) { key(e, false); });
+  window.addEventListener('blur', function () { keyL = keyR = keyShield = false; shieldIds = {}; joyId = null; joyX = 0; knob.style.transform = ''; });
+  $('btn-sail').addEventListener('click', sail);
+  window.addEventListener('resize', resizeBoat);
+  boatReset();
+
+  /* ---------- 선택 화면 ---------- */
+  function setChoices(prefix, open) {
+    $(prefix + '-choices').hidden = !open;
+    $(prefix + '-a').disabled = !open;
+    $(prefix + '-b').disabled = !open;
+    if (open) $(prefix + '-notice').hidden = true;
+  }
+  function notice(prefix, text, tone) {
+    var el = $(prefix + '-notice');
+    el.textContent = text;
+    el.className = 'panel notice ' + tone;
+    el.hidden = false;
+  }
+  function choose(prefix, option) {
+    if (st.busy || st.screen !== prefix) return;
+    st.busy = true;
+    setChoices(prefix, false);
+
+    if (prefix === 'c1' && option === 'a') {
+      notice('c1', MSG.move, 'good');
+      later(function () { st.busy = false; setChoices('c2', true); show('c2'); }, MOVE_MS);
+    } else if (prefix === 'c2' && option === 'b') {
+      st.busy = false;
+      startArchery();
+    } else {
+      notice(prefix, MSG.king, 'bad');
+      later(function () { showFail(MSG.king); }, KING_MS);
+    }
+  }
+
+  function showFail(cause) {
+    stopLoop();
+    stopBoat();
+    st.ended = true;
+    $('fail-cause').textContent = cause;
+    show('fail');
+  }
+
+  /* ---------- 처음부터 다시 ---------- */
+  function resetGame() {
+    clearTimers();
+    stopLoop();
+    stopBoat();
+    boatReset();
+    boatIntro.hidden = false;
+    resetSquad();
+    st.lives = INIT_LIVES;
+    st.mongols = INIT_MONGOLS;
+    st.pos = 0;
+    st.locked = true;
+    st.ended = false;
+    st.busy = false;
+    stopBtn.disabled = true;
+    setChoices('c1', true);
+    setChoices('c2', true);
+    clearShot();
+    renderHud();
+    placeMarker();
+    $('fail-cause').textContent = '';
+    show('start');
+  }
+
+  /* ---------- 버튼 연결 ---------- */
+  $('btn-start').addEventListener('click', function () {
+    if (st.screen !== 'start') return;
+    st.busy = false;
+    setChoices('c1', true);
+    show('c1');
+  });
+  $('c1-a').addEventListener('click', function () { choose('c1', 'a'); });
+  $('c1-b').addEventListener('click', function () { choose('c1', 'b'); });
+  $('c2-a').addEventListener('click', function () { choose('c2', 'a'); });
+  $('c2-b').addEventListener('click', function () { choose('c2', 'b'); });
+  stopBtn.addEventListener('pointerdown', function (e) {
+    if (e.button === 0 || e.pointerType !== 'mouse') onStop();
+  });
+  stopBtn.addEventListener('click', onStop);   // 키보드(Enter·Space)로 누를 때
+  $('btn-restart-win').addEventListener('click', resetGame);
+  $('btn-restart-fail').addEventListener('click', resetGame);
+
+  window.addEventListener('resize', measure);
+  window.addEventListener('orientationchange', measure);
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(gauge);
+
+  renderHud();
+  measure();
+})();
+</script>
+
+</body></html>
